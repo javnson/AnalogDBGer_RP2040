@@ -4,7 +4,7 @@
 #include <string.h>
 #include "pico/stdlib.h"
 
-enum { TCK = 10, TMS = 11, TDI = 12, TDO = 13 };
+enum { TCK = XDS_TCK, TMS = XDS_TMS, TDI = XDS_TDI, TDO = XDS_TDO };
 static const uint32_t outputs = (1u << TCK) | (1u << TMS) | (1u << TDI);
 enum { RESET = 1, IDLE, SDR, SIR, PDR, PIR, E1DR = 8, E1IR, E2DR, E2IR, SELDR, SELIR, UDR, UIR, CDR, CIR };
 static const uint8_t next[18][2] = {
@@ -174,12 +174,15 @@ void xds_release(void) {
     gpio_set_dir_in_masked(outputs);
     connected = false;
     trst = false;
+#ifndef FACTORY_BUILD
     xds_swd_release();
+#endif
 }
 void xds_init(void) {
-    for (unsigned i = TCK; i <= TDO; i++) {
-        gpio_init(i);
-        gpio_disable_pulls(i);
+    const unsigned pins[] = {TCK, TMS, TDI, TDO};
+    for (unsigned i = 0; i < 4; ++i) {
+        gpio_init(pins[i]);
+        gpio_disable_pulls(pins[i]);
     }
     for (unsigned from = 1; from < 18; from++) {
         if (!valid(from))
@@ -356,7 +359,10 @@ static int dispatch(const uint8_t *p, unsigned n, uint8_t *r) {
             d = 0;
         if (d > 34000)
             return -1;
+
+#ifndef FACTORY_BUILD
         xds_swd_clock(17100 / (d + 1));
+#endif
         half_us = (d + 17) / 34;
         return 0;
     }

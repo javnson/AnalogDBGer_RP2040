@@ -5,6 +5,7 @@
 #include "DAP_config.h"
 #include "DAP.h"
 #include "dap_usb.h"
+#include "activity.h"
 
 // One CMSIS-DAP packet is outstanding. Only rearm OUT after the IN completes.
 static uint8_t request[DAP_PACKET_SIZE], response[DAP_PACKET_SIZE];
@@ -79,7 +80,10 @@ static bool fits(const uint8_t *request, unsigned size) {
 }
 
 static unsigned execute(const uint8_t *command, unsigned size, uint8_t *reply) {
-    if (fits(command, size)) return DAP_ProcessCommand(command, reply) & 0xffffu;
+    if (fits(command, size)) {
+        ACTIVITY(DAP_BUSY);
+        return DAP_ProcessCommand(command, reply) & 0xffffu;
+    }
     reply[0] = 0xff;
     return 1;
 }

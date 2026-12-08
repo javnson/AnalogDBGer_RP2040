@@ -1,0 +1,21 @@
+Windows x64 / Raspberry Pi Pico RP2040 / Pico SDK 2.2.0
+PASS real Tk menus: exclusions, forced partner, pair reservation, modes, live conflict recovery
+Each PASS built the UF2, inspected the on-image device/configuration descriptors and generated matching Windows package catalogs.
+PASS al
+PASS dap
+PASS xds
+PASS cdc
+PASS al+dap
+PASS al+xds
+PASS al+cdc
+PASS dap+xds
+PASS dap+cdc
+PASS xds+cdc
+PASS al+dap+xds
+PASS al+dap+cdc
+PASS al+xds+cdc
+PASS dap+xds+cdc
+PASS al+dap+xds+cdc
+Full preset: InfVerif /w and /h passed on probe-parent, probe-al, probe-dap and probe-ports.
+Full preset manifest verified: 24 files. UF2 SHA-256 23c6817c5e3ad4460a723496cf0136dbdbfdac4edbc77bed03ab67e9f074d5c9
+Legacy build regression: TRIPLE, XDS110, DUAL, AL_LINK, CMSIS_DAP passed.

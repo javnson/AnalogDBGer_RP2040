@@ -10,6 +10,8 @@ F280039C 四线接线、原装 XDS110 对照和 Pico 扫描原型见 [C2000 实�
 
 常驻版还提供独立的 USB 转 3.3 V UART，可在 CCS、Keil 和 TD 工作时通过串口终端与目标通信。本板数据口为 COM13，GP0 发、GP1 收。[串口接线与复测](triple-debug.md#usb-虚拟串口)
 
+四个功能的任意组合可用 [Pico 量产配置工具](factory/README.md) 生成。双击 [Pico-Factory.cmd](Pico-Factory.cmd) 选择功能、设置 GPIO 和五路活动灯，一键输出常驻 UF2、接线表和相应的 Windows x64 驱动包。
+
 ## 仓库范围
 
 为多块 Pico 选择双功能、仅 AL-Link 或仅 CMSIS-DAP 固件，以及准备 Windows 自动绑定驱动包，请参阅[功能宏与多设备部署](profiles.md)。

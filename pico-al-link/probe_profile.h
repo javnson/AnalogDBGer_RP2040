@@ -6,7 +6,10 @@
 #define PROFILE_AL_LINK   2
 #define PROFILE_CMSIS_DAP 3
 
-#if PROBE_PROFILE == PROFILE_TRIPLE
+#include "board_pins.h"
+#ifdef FACTORY_BUILD
+// Feature flags and USB identity are supplied by the selected factory recipe.
+#elif PROBE_PROFILE == PROFILE_TRIPLE
 #define PROBE_HAS_AL_LINK 1
 #define PROBE_HAS_DAP 1
 #define PROBE_PRODUCT "Pico AL-Link CMSIS-DAP XDS110"
@@ -36,6 +39,7 @@
 #error "Select a valid PROBE_PROFILE in CMake"
 #endif
 
+#ifndef FACTORY_BUILD
 #if PROBE_PROFILE == PROFILE_TRIPLE || PROBE_PROFILE == PROFILE_XDS110
 #define PROBE_USB_VID 0x0451
 #define PROBE_USB_PID 0xbef3
@@ -46,6 +50,8 @@
 // pid.codes shared in-house test ID. Use an assigned VID/PID for distribution.
 #define PROBE_USB_VID 0x1209
 #define PROBE_USB_PID 0x0001
+#endif
+
 #endif
 
 #define PROBE_HAS_DAP_BULK (PROBE_PROFILE == PROFILE_DUAL)

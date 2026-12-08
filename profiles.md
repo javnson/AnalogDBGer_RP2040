@@ -18,6 +18,8 @@ F28003x 的独立 RAM 诊断配置为 `C2000_SCAN`，生成 `c2000_scan.uf2`。�
 
 `TRIPLE` 的 CMake 开关 `PROBE_UART_BRIDGE` 默认开启，随常驻镜像提供 GP0/GP1 数据串口。只需要三个目标调试接口和探针诊断口时，可在配置命令中追加 `-DPROBE_UART_BRIDGE=OFF`。两个配置均已构建通过。开启时 Windows 为新增的 MI_05/06 加载系统 CDC 串口驱动。[端口识别与复测](triple-debug.md#usb-虚拟串口)
 
+量产板型可使用[图形配置器](factory/README.md)，支持每个功能独立开关、信号和 LED 重映射、受约束的引脚联动以及按接口生成驱动。下列固定档位用于复现既有板型。
+
 ## 选择宏和构建
 
 [probe_profile.h](pico-al-link/probe_profile.h) 中的双功能和两个单功能档位使用 `PROFILE_DUAL`、`PROFILE_AL_LINK` 和 `PROFILE_CMSIS_DAP`。用 CMake 的 `PROBE_PROFILE` 选择其一。该选项同时决定 USB 描述符、TinyUSB 类、编译单元以及启用的目标引脚。板级设置和 SDK 路径沿用[构建说明](dual-debug.md#从源码构建)。

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "uart_routing": "auto",
+  "reserved": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "features": {
+    "al": {
+      "enabled": true,
+      "pins": {
+        "tdi": 16,
+        "tdo": 17,
+        "tck": 18,
+        "tms": 19
+      },
+      "leds": {
+        "busy": {
+          "pin": 20,
+          "active_low": false
+        }
+      }
+    },
+    "dap": {
+      "enabled": true,
+      "pins": {
+        "swclk": 2,
+        "swdio": 3
+      },
+      "leds": {
+        "busy": {
+          "pin": 21,
+          "active_low": false
+        }
+      }
+    },
+    "xds": {
+      "enabled": true,
+      "pins": {
+        "tck": 10,
+        "tms": 11,
+        "tdi": 12,
+        "tdo": 13
+      },
+      "leds": {
+        "busy": {
+          "pin": 22,
+          "active_low": false
+        }
+      }
+    },
+    "cdc": {
+      "enabled": true,
+      "pins": {
+        "tx": 0,
+        "rx": 1
+      },
+      "leds": {
+        "tx": {
+          "pin": 4,
+          "active_low": false
+        },
+        "rx": {
+          "pin": 5,
+          "active_low": false
+        }
+      }
+    }
+  }
+}

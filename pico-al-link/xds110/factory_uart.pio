@@ -1,0 +1,22 @@
+; Eight PIO cycles per bit. FIFO word contains (frame bits - 1), then data
+; LSB first, optional parity and one/two high stop bits.
+.program factory_tx
+.wrap_target
+    pull block
+    out x, 4
+    set pins, 0 [7]
+bits:
+    out pins, 1 [6]
+    jmp x-- bits
+.wrap
+
+.program factory_rx
+.wrap_target
+    wait 0 pin 0
+    mov x, y [10]       ; first sample near the centre of data bit 0
+bits:
+    in pins, 1 [6]
+    jmp x-- bits
+    push noblock
+    wait 1 pin 0
+.wrap

@@ -5,7 +5,10 @@
 #include "dap_usb.h"
 #include "device/usbd_pvt.h"
 
-enum { TDI = 16, TDO = 17, TCK = 18, TMS = 19 };
+#include "activity.h"
+#if PROBE_HAS_AL_LINK
+enum { TDI = AL_TDI, TDO = AL_TDO, TCK = AL_TCK, TMS = AL_TMS };
+#endif
 enum { DATA_OUT = 0x06, DATA_IN = 0x82, CONFIG_OUT = 0x08, MPS = 64 };
 enum {
     AL_ENDPOINT_COUNT = 3 + 2 * PROBE_HAS_DAP_BULK,
@@ -91,8 +94,11 @@ static void pump(uint8_t port) {
     if (count < SLOTS && !rx_armed)
         rx_armed = usbd_edpt_xfer(port, DATA_OUT, data_buf, MPS);
 }
+#ifndef FACTORY_BUILD
+#define AL_INTERFACE (PROBE_PROFILE == PROFILE_TRIPLE ? 3 : 0)
+#endif
 static uint16_t open_interface(uint8_t port, const tusb_desc_interface_t *desc, uint16_t len) {
-    if (desc->bInterfaceNumber != (PROBE_PROFILE == PROFILE_TRIPLE ? 3 : 0)) return 0;
+    if (desc->bInterfaceNumber != AL_INTERFACE) return 0;
     if (len < INTERFACE_LEN || desc->bInterfaceClass != TUSB_CLASS_VENDOR_SPECIFIC) return 0;
     const uint8_t *ptr = (const uint8_t *)desc + 9;
     for (int i = 0; i < AL_ENDPOINT_COUNT; ++i, ptr += 7)
@@ -121,6 +127,7 @@ static bool transfer(uint8_t port, uint8_t ep, xfer_result_t result, uint32_t si
     case CONFIG_OUT:
         configured = size == 2 && cfg_buf[0] == 1;
         if (configured) {
+            ACTIVITY(AL_BUSY);
             // Limit fastest setting to <=500 kHz during bring-up.
             delay_us = 1u + cfg_buf[1] / 96u;
             gpio_set_dir_out_masked(outputs);
@@ -129,6 +136,7 @@ static bool transfer(uint8_t port, uint8_t ep, xfer_result_t result, uint32_t si
     case DATA_OUT: {
         rx_armed = false;
         if (!size) break;
+        if (configured) ACTIVITY(AL_BUSY);
         unsigned tail = (head + count) % SLOTS;
         for (unsigned i = 0; i < size; ++i) {
             uint8_t lo = 0, hi = 0;
@@ -164,7 +172,7 @@ const usbd_class_driver_t *usbd_app_driver_get_cb(uint8_t *n) {
     *n = 1;
     return &driver;
 }
-#else
+#elif !defined(FACTORY_BUILD)
 // HID-only builds have no vendor class driver to initialise the SWD engine.
 void tud_mount_cb(void) { dap_reset(); }
 void tud_umount_cb(void) { dap_reset(); }
@@ -172,7 +180,10 @@ void tud_umount_cb(void) { dap_reset(); }
 
 void al_gpio_init(void) {
 #if PROBE_HAS_AL_LINK
-    for (unsigned pin = TDI; pin <= TMS; ++pin) gpio_init(pin);
+    gpio_init(TDI);
+    gpio_init(TDO);
+    gpio_init(TCK);
+    gpio_init(TMS);
     gpio_disable_pulls(TDO);
     gpio_put(TMS, true);
 #endif
