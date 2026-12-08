@@ -12,6 +12,7 @@ CMakeUserPresets.json
 
 # Timestamped TD session logs. Keep selected hardware evidence in logs/.
 /logs/td_*.log
+/td_*.log
 
 # Local Windows metadata
 Thumbs.db
@@ -20,3 +21,6 @@ Desktop.ini
 # Local Python environment and interpreter caches
 /.venv/
 __pycache__/
+
+# ignore all the generated release files
+/release/

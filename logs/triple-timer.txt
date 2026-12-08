@@ -1,0 +1,28 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+C28xx_CPU1: GEL Output: 
+
+RAM initialization done
+
+
+C28xx_CPU1: GEL Output: 
+Memory Map Initialization Complete
+
+C28xx_CPU1: GEL Output: ... DCSM Initialization Start ... 
+
+C28xx_CPU1: GEL Output: ... DCSM Initialization Done ...
+
+C28xx_CPU1: GEL Output: ... DCSM Initialization Start ... 
+
+C28xx_CPU1: GEL Output: ... DCSM Initialization Done ...
+
+C28xx_CPU1: Program verification successful for E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\build\timer\timer.out
+
+cpuTimer0IntCount=0 PRD=119999999 TIM=69036605 TCR=0x4001
+cpuTimer1IntCount=0 PRD=239999999 TIM=189036676 TCR=0x4001
+cpuTimer2IntCount=0 PRD=479999999 TIM=429036753 TCR=0x4001
+cpuTimer0IntCount=6 PRD=119999999 TIM=68323853 TCR=0xc001
+cpuTimer1IntCount=3 PRD=239999999 TIM=188323924 TCR=0xc001
+cpuTimer2IntCount=1 PRD=479999999 TIM=188324001 TCR=0xc001
+PASS timer interrupts and peripheral register readback

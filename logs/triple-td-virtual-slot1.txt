@@ -1,0 +1,16 @@
+============================================================
+   Tang Dynasty, V5.0.43066
+   Copyright:   Shanghai Anlogic Infotech Co., Ltd.
+                2011 - 2021
+   Executable = C:/Anlogic/TD5.0.43066/bin/td_commands_prompt.exe
+   Built at =   21:38:21 Nov 30 2021
+   Run by =     javnson
+   Run Date =   Tue Dec  8 21:35:14 2026
+
+   Run on =     DESKTOP-UVQF7AQ
+============================================================
+RUN-1002 : start command "download -bit ../../target/EG4S_280039C_TEST_LED.bit -mode jtag -spd 1 -sec 64 -cable 1"
+PRG-9505 ERROR: USB device open error, please re-connect the USB cable!
+PRG-9505 ERROR: USB device open error, please re-connect the USB cable!
+PRG-9525 ERROR: Chip validation failed! Please check the connection or type of chip!
+

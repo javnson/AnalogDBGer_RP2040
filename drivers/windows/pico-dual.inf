@@ -14,7 +14,7 @@ PnpLockdown=1
 [Models.NTamd64.10.0...16299]
 %CompositeName%=Parent,USB\VID_336C&PID_1001&REV_7921
 %ALLinkName%=ALLink,USB\VID_336C&PID_1001&REV_7921&MI_00
-%ALLinkName%=ALLink,USB\VID_0451&PID_BEF3&REV_7933&MI_03
+%ALLinkName%=TripleBackend,USB\VID_0451&PID_BEF3&REV_7933&MI_03
 
 [Parent.NT]
 Include=usb.inf
@@ -57,6 +57,23 @@ KmdfService=AnalogDBGerALLink,ALLink.KMDF
 
 [ALLink.KMDF]
 KmdfLibraryVersion=1.15
+
+[TripleBackend.NT]
+CopyFiles=DriverFiles
+AddReg=ALLink.Parameters
+
+[TripleBackend.NT.HW]
+AddReg=TripleBackend.Hardware
+
+[TripleBackend.Hardware]
+; The virtual AL-Link alone publishes the stock CyUSB interface for TD.
+HKR,,DriverGUID,0,"{D9BA0E74-AF63-49C3-A452-1BA74C74ED26}"
+
+[TripleBackend.NT.Services]
+AddService=AnalogDBGerALLink,0x00000002,ALLink.Service
+
+[TripleBackend.NT.Wdf]
+KmdfService=AnalogDBGerALLink,ALLink.KMDF
 
 [DestinationDirs]
 DriverFiles=13

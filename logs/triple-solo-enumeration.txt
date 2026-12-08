@@ -1,0 +1,18 @@
+
+Status FriendlyName                               InstanceId
+------ ------------                               ----------
+OK     符合 HID 标准的供应商定义设备              HID\VID_0451&PID_BEF3&MI_04\8&D83B18A&0&0000
+OK     Anlogic AL-Link                            USB\VID_336C&PID_1001\D3346F2A-AL
+OK     USB Composite Device                       USB\VID_0451&PID_BEF3\D3346F2A
+OK     USB 输入设备                               USB\VID_0451&PID_BEF3&MI_04\7&9180866&0&0004
+OK     Anlogic AL-Link                            USB\VID_0451&PID_BEF3&MI_03\7&9180866&0&0003
+OK     XDS110 Class Debug Probe                   USB\VID_0451&PID_BEF3&MI_02\7&9180866&0&0002
+OK     XDS110 Class Application/User UART (COM11) USB\VID_0451&PID_BEF3&MI_00\7&9180866&0&0000
+
+
+Imported USB devices
+====================
+Port 01: device in use at Full Speed(12Mbps)
+         unknown vendor : unknown product (336c:1001)
+           -> usbip://127.0.0.1:3240/1-1
+           -> remote bus/dev 001/001

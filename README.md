@@ -6,6 +6,8 @@
 
 F280039C 四线接线、原装 XDS110 对照和 Pico 扫描原型见 [C2000 实板记录](c2000-reference.md)。CCS 操作对应的 USB 帧、GTI 说明及兼容进度见 [XDS110 分析记录](analysis/xds110/README.md)。
 
+三功能常驻版在同一块 Pico 上增加 CCS 原生 XDS110 接口。Iris 工程的 Test Connection 已通过 IR 和 DR 全部图样，C2000Ware FIR 和 CPU Timer 例程已在 F280039C 上运行。三组排针、软件选择、波形查看与逐项复测见[三目标实板说明](triple-debug.md)。
+
 ## 仓库范围
 
 为多块 Pico 选择双功能、仅 AL-Link 或仅 CMSIS-DAP 固件，以及准备 Windows 自动绑定驱动包，请参阅[功能宏与多设备部署](profiles.md)。

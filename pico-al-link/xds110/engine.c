@@ -279,7 +279,9 @@ static int c28_memory(const uint8_t *p, unsigned n, uint8_t *r, bool write) {
     if (active_port != 0x20 || n < (write ? 21u : 18u) || (!write && n != 18))
         return -1;
     uint32_t addr = u32(p + 1), end = u32(p + 5);
-    if (end <= addr || end > 0x400000 || end - addr > (XDS_MAX - 24) / 2)
+    // Reads put data after a four-byte status; writes carry a 21-byte request header.
+    unsigned max_data = XDS_MAX - (write ? 21u : 4u);
+    if (end <= addr || end > 0x400000 || end - addr > max_data / 2)
         return -1;
     unsigned size = 2 * (end - addr);
     if (write && n != 21 + size)
@@ -382,11 +384,23 @@ static int dispatch(const uint8_t *p, unsigned n, uint8_t *r) {
             return -1;
         clocks(u32(p + 1));
         return 0;
-    case 0x09:
-        if (n != 9 || !valid(u32(p + 1)) || u32(p + 5) != 1 || trst)
+    case 0x09: {
+        if (n != 9 || trst)
             return -1;
-        go(u32(p + 1));
+        unsigned target = u32(p + 1), via = u32(p + 5);
+        if (!valid(target) || !trans_ok(via))
+            return -1;
+        if (via == 2) {
+            if (target == IDLE || target == RESET)
+                return -1; // No instruction/data path is specified.
+            bool ir = target == SIR || target == PIR || target == E1IR || target == E2IR ||
+                      target == SELIR || target == UIR || target == CIR;
+            go(ir ? CIR : CDR);
+        } else if (via == 3)
+            go(IDLE);
+        go(target);
         return 0;
+    }
     case 0x0a:
     case 0x0b:
     case 0x0c:

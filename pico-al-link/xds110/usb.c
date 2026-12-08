@@ -70,7 +70,8 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t lang) {
 
 static uint8_t request[XDS_MAX + 3], reply[XDS_MAX + 3], history[64];
 static unsigned rx, tx, sent, history_count;
-static uint8_t failed;
+static uint8_t failed, failure_prefix[20], transition[9];
+static unsigned failure_length;
 static bool boot_requested;
 static unsigned discard;
 static absolute_time_t last_data;
@@ -130,8 +131,13 @@ static void bulk_task(void) {
     unsigned length = xds_execute(request + 3, n, reply + 3);
     if (n)
         history[history_count++ % sizeof(history)] = request[3];
-    if (reply[3])
+    if (n == sizeof(transition) && request[3] == 9)
+        memcpy(transition, request + 3, n);
+    if (reply[3]) {
         failed = n ? request[3] : 255;
+        failure_length = n < sizeof(failure_prefix) ? n : sizeof(failure_prefix);
+        memcpy(failure_prefix, request + 3, failure_length);
+    }
     reply[0] = 0x2a;
     reply[1] = length & 255;
     reply[2] = length >> 8;
@@ -196,6 +202,16 @@ static void console_task(void) {
         snprintf(info, sizeof(info), "Pico XDS JTAG %s count=%u last=%02x failed=%02x\n", serial,
                  history_count, history_count ? history[(history_count - 1) % sizeof(history)] : 0, failed);
         tud_cdc_write_str(info);
+    } else if (cmd == 'E') {
+        char line[100];
+        int pos = snprintf(line, sizeof(line), "transition=");
+        for (unsigned i = 0; i < sizeof(transition); i++)
+            pos += snprintf(line + pos, sizeof(line) - pos, "%02x", transition[i]);
+        pos += snprintf(line + pos, sizeof(line) - pos, " failure=");
+        for (unsigned i = 0; i < failure_length; i++)
+            pos += snprintf(line + pos, sizeof(line) - pos, "%02x", failure_prefix[i]);
+        tud_cdc_write_str(line);
+        tud_cdc_write_char('\n');
     } else if (cmd == 'G') {
         char line[48];
         snprintf(line, sizeof(line), "GPIO6..13=%02x OE=%02x\n", (gpio_get_all() >> 6) & 255,

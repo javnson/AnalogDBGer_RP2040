@@ -7,7 +7,7 @@ opcode,ccs21_host_name,triple_firmware,reference_capture
 0x05,XDS_SETTRST,C28x scoped,yes
 0x06,XDS_GETTRST,C28x scoped,yes
 0x07,XDS_CYCLETCLK,C28x scoped,yes
-0x08,XDS_GETJTAGSTATE,C28x scoped,
+0x08,XDS_GETJTAGSTATE,C28x scoped,yes
 0x09,XDS_GOTOJTAGSTATE,C28x scoped,yes
 0x0A,XDS_FIXEDSCAN,C28x scoped,yes
 0x0B,XDS_SENDSCAN,C28x scoped,yes
@@ -28,18 +28,18 @@ opcode,ccs21_host_name,triple_firmware,reference_capture
 0x1A,SWD_DISABLESWO,C28x scoped,yes
 0x1B,SWD_REGREAD,unsupported,
 0x1C,SWD_REGWRITE,unsupported,
-0x1D,ET_SETUP,unsupported,
-0x1E,ET_CALIBRATE,unsupported,
-0x1F,ET_START,unsupported,
-0x20,ET_STOP,unsupported,
-0x21,ET_CLEANUP,unsupported,
-0x22,ET_DCDC_MCUVER,unsupported,
-0x23,ET_DCDC_POWERDOWN,unsupported,
-0x24,ET_DCDC_SETVCC,unsupported,
-0x25,ET_DCDC_RESTART,unsupported,
+0x1D,ET_SETUP,excluded (power/EnergyTrace),
+0x1E,ET_CALIBRATE,excluded (power/EnergyTrace),
+0x1F,ET_START,excluded (power/EnergyTrace),
+0x20,ET_STOP,excluded (power/EnergyTrace),
+0x21,ET_CLEANUP,excluded (power/EnergyTrace),
+0x22,ET_DCDC_MCUVER,excluded (power/EnergyTrace),
+0x23,ET_DCDC_POWERDOWN,excluded (power/EnergyTrace),
+0x24,ET_DCDC_SETVCC,excluded (power/EnergyTrace),
+0x25,ET_DCDC_RESTART,excluded (power/EnergyTrace),
 0x26,DFU_MODE_SWITCH,unsupported,
 0x27,XDS_PRODUCTTEST,unsupported,
-0x28,XDS_CONNECTET,unsupported,
+0x28,XDS_CONNECTET,excluded (power/EnergyTrace),
 0x29,XDS_REGREAD,unsupported,
 0x2A,XDS_REGWRITE,unsupported,
 0x2B,CJTAG_CONNECT,C28x scoped,yes
@@ -47,8 +47,8 @@ opcode,ccs21_host_name,triple_firmware,reference_capture
 0x2D,XDS_SELECTTAP,C28x scoped,yes
 0x2E,XDS_DESELECTTAP,C28x scoped,yes
 0x2F,XDS_JTAGISOLATE,C28x scoped,yes
-0x30,ET_SETUP_RANGE,unsupported,
-0x31,ET_SETUP_DIG,unsupported,
+0x30,ET_SETUP_RANGE,excluded (power/EnergyTrace),
+0x31,ET_SETUP_DIG,excluded (power/EnergyTrace),
 0x32,XDS_SETSUPPLY,hardware out of scope,
 0x33,C28X_MEMREAD,C28x scoped,yes
 0x34,C28X_MEMWRITE,C28x scoped,yes
@@ -67,9 +67,9 @@ opcode,ccs21_host_name,triple_firmware,reference_capture
 0x41,STEM_SETUP,unsupported,
 0x42,STEM_START,unsupported,
 0x43,STEM_STOP,unsupported,
-0x44,ET_SETUP_DIG_PARAM,unsupported,
+0x44,ET_SETUP_DIG_PARAM,excluded (power/EnergyTrace),
 0x45,JTAG_CONNECT,unsupported,
-0x46,ET_HW_INFO,unsupported,
+0x46,ET_HW_INFO,excluded (power/EnergyTrace),
 0x47,ARMV7_MEMREAD,unsupported,
 0x48,ARMV7_MEMWRITE,unsupported,
 0x49,XDS_SET_PROPERTY,C28x scoped,yes

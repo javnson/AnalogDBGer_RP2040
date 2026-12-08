@@ -14,9 +14,11 @@ F28003x 的独立 RAM 诊断配置为 `C2000_SCAN`，生成 `c2000_scan.uf2`。�
 
 带 AL-Link 的两个配置沿用实验所用的安路 VID/PID `336C:1001`。CMSIS-DAP 单功能使用 `1209:0001` 进行内部测试；这是共用测试 PID，分发或量产前须使用获授权的设备标识。[测试 PID 的使用条件](https://pid.codes/1209/0001/)
 
+三功能选择 `TRIPLE`，目标引脚、USB 接口、常驻固件和实测见[三目标实板说明](triple-debug.md)。独立 `XDS110` 默认在 RAM 中运行，`-DXDS110_RAM_ONLY=OFF` 可生成常驻版。独立 `C2000_SCAN` 是早期四线 CDC 诊断配置。每个档位单独使用一个构建目录。
+
 ## 选择宏和构建
 
-[probe_profile.h](pico-al-link/probe_profile.h) 定义三个互斥宏值 `PROFILE_DUAL`、`PROFILE_AL_LINK` 和 `PROFILE_CMSIS_DAP`。用 CMake 的 `PROBE_PROFILE` 选择其一。该选项同时决定 USB 描述符、TinyUSB 类、编译单元以及启用的目标引脚。板级设置和 SDK 路径沿用[构建说明](dual-debug.md#从源码构建)。
+[probe_profile.h](pico-al-link/probe_profile.h) 中的双功能和两个单功能档位使用 `PROFILE_DUAL`、`PROFILE_AL_LINK` 和 `PROFILE_CMSIS_DAP`。用 CMake 的 `PROBE_PROFILE` 选择其一。该选项同时决定 USB 描述符、TinyUSB 类、编译单元以及启用的目标引脚。板级设置和 SDK 路径沿用[构建说明](dual-debug.md#从源码构建)。
 
 在本机仓库根目录的 PowerShell 中执行下例，将第一行改成所需配置。每个配置有独立的构建目录，UF2 位于该目录的 `pico_al_link.uf2`。
 
@@ -31,7 +33,7 @@ cmake --build "build/profiles/$profileName"
 
 [pico-dual.inf](drivers/windows/pico-dual.inf) 适用 Windows x64 10 1709 及以上。父节点匹配 `USB\VID_336C&PID_1001&REV_7921`，通过微软 usb.inf 的 Composite.Dev 节加载 usbccgp。FPGA 子节点匹配同一硬件 ID 加 `&MI_00`，使用安路 x64 内核驱动和 TD 所需的设备接口 GUID。该包用独立服务名 AnalogDBGerALLink，从自己的 Driver Store 目录加载驱动。Windows 为 MI_01 自动加载 HID。两个匹配项均与板卡序列号无关。[微软复合设备说明](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/support-for-interface-collections)
 
-本包仅匹配实验双功能修订号 7921。以前已验证的 [pico-native.uf2](firmware/pico-native.uf2) 报告 0101，可继续使用[原有按实例绑定方法](native-debug.md)。同一块已绑定的板正常重新插拔时，Windows 通常会沿用原绑定。若另一款设备报告完全相同的 VID/PID/REV，Windows 也会将它视为匹配对象，部署前应核对设备标识。
+本包匹配双功能修订号 7921 的父节点和 MI_00，并匹配三功能修订号 7933 的 MI_03。以前已验证的 [pico-native.uf2](firmware/pico-native.uf2) 报告 0101，可继续使用[原有按实例绑定方法](native-debug.md)。同一块已绑定的板正常重新插拔时，Windows 通常会沿用原绑定。若另一款设备报告完全相同的 VID/PID/REV，Windows 也会将它视为匹配对象，部署前应核对设备标识。
 
 1. 在打包机准备 WDK 的 Inf2Cat 和本机实测的安路 x64 1.2.3.20 二进制。运行下面的脚本生成包含 INF、SYS 和 CAT 的目录。脚本核对 SYS 的 SHA-256，默认从系统驱动目录读取；也可以通过 `-VendorSys` 指定厂商驱动文件。默认输出目录为 `build/driver-package`；再次打包可用 `-OutputDirectory` 指定空目录。厂商 SYS 仅放入本地构建目录，对外分发前需确认其授权。
 
@@ -50,4 +52,6 @@ cmake --build "build/profiles/$profileName"
 
 ## 验证状态
 
-三种配置均用官方 Pico 的 SDK 2.2.0 构建成功。已从三个 UF2 的实际数据中核对 VID/PID、修订号、序列号索引、接口数量及端点类型和地址。WDK InfVerif 的 /w 与 /h 均通过，Inf2Cat 生成新 CAT，报告零错误、零警告。本地包的 CAT 尚未签名，本轮未将新包安装到系统，也未把三种镜像逐一刷入板卡。多板首次插入后的自动绑定、TD 对新服务的访问和各模式的硬件回归仍需以签名包实测。上一版双功能固件的 Keil、TD 和并发硬件记录见[实板验收](native-debug.md)。
+早期 DUAL、AL_LINK 和 CMSIS_DAP 三种配置均用官方 Pico 的 SDK 2.2.0 构建成功。已从三个 UF2 的实际数据中核对 VID/PID、修订号、序列号索引、接口数量及端点类型和地址。WDK InfVerif 的 /w 与 /h 均通过，Inf2Cat 生成新 CAT，报告零错误、零警告。本地包的 CAT 尚未签名，本轮未将新包安装到系统，也未把三种镜像逐一刷入板卡。多板首次插入后的自动绑定、TD 对新服务的访问和各模式的硬件回归仍需以签名包实测。上一版双功能固件的 Keil、TD 和并发硬件记录见[实板验收](native-debug.md)。
+
+三功能版已补充 `TripleBackend.NT.HW`，为物理 MI_03 指定独立 CyUSB 接口 GUID，由本地回环模块向 TD 提供原安路 GUID。该版 INF 的 InfVerif /w、/h 及 Inf2Cat 均通过。原版签名服务配合单实例 GUID 的实板部署、两路 XDS110 镜像与三个目标的复测见[三功能部署说明](triple-debug.md)。

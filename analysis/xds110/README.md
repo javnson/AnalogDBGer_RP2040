@@ -1,5 +1,38 @@
 # F280039C 的 XDS110 调试协议分析记录
 
+## 原装探针重接后的同条件对照
+
+CCS 12.8.1 同一份四线板卡配置，仅替换 `pod_serial`。原装 LS420APL 连接第二块 F280039C，Pico D3346F2A 连接第一块。各运行一次 `dbgjtag -rv -o -S` 的 integrity、pathlength 和 brokenpath。两支探针均通过 IR/DR 六组完整性图样、测得 IR 长 6 位和 DR BYPASS 长 1 位，IR/DR 的断链检查也均通过。[原装输出](../../logs/dbgjtag-LS420APL.txt) · [Pico 输出](../../logs/dbgjtag-D3346F2A.txt)
+
+USBPcap 在同一根控制器总线上只采集上述两个 USB 地址。本次地址为原装 29、Pico 28。配对索引只解析调试 Bulk OUT 02、IN 83，以 XDS 长度字段组装跨 URB 的应答，再按原始请求字节序列对齐。原装共 154 笔事务，Pico 共 146 笔。142 对的请求与完整响应逐字节相同，包括进入 Pause-DR 的 `09 05 00 00 00 02 00 00 00`。另有四对 `06` 读取 nTRST 状态，原装返回 1，Pico 返回 0；主机随后仅对原装多发送四对 `05 00` 和 `07 f8 2a 00 00`。Pico 四线接头无独立 nTRST 线，固件报告软件维护的状态，并通过 TMS 复位 TAP。这里保留原始差异。[双探针抓包](../../logs/xds110-dbgjtag-comparison.pcap) · [请求和响应逐笔对照](dbgjtag-comparison.csv)
+
+单独在原装探针上还执行了 TI 提供的 `-T control`、`-T memory`、`-T observe`。三项均由 dbgjtag 报告当前 TBC 版本不支持，即使进程退出码是零。包含三个扫描测试及这三个诊断入口的参考抓包共有 246 对完整事务，0x00 出现零次。因此这些命令没有提供 XDS_ECHO 的请求格式或成功应答。早先 Echo 对照后失去响应的原因仍未确定。[诊断全文](../../logs/xds110-reference-dbgjtag.txt) · [独立参考抓包](../../logs/xds110-reference-dbgjtag.pcap)
+
+在仓库根目录可以用以下命令复测（先释放对应探针上的 CCS 调试会话），或仅离线重建 CSV。最后两个数字是此次抓包中对应的 USB 地址，复用其他文件时按实际枚举值填写。
+
+```powershell
+.\host\c2000-reference\check-integrity.ps1 -Serial LS420APL
+.\host\c2000-reference\check-integrity.ps1 -Serial D3346F2A
+python host/c2000-reference/compare-integrity.py logs/xds110-dbgjtag-comparison.pcap build/comparison.csv --reference 29 --pico 28
+```
+
+## 三功能版实测更新 · 2026-12-08
+
+以下条目对应常驻 TRIPLE 固件。后文保留早期 CDC 原型和原装对照的时间顺序。
+
+| 场景 | 主机请求及固件行为 | 可复查的证据 |
+| --- | --- | --- |
+| Iris Test Connection | 旧版通过六组 IR，在第一组 DR 前返回 −1。CDC 报出 `09 05 00 00 00 02 00 00 00`。目的为 Pause-DR，路径参数 2 要求经过 Capture。实现经 Capture、经 Idle 及最短路径后，使用该工程的 testBoard.dat 执行原 dbgjtag 命令，IR、DR 各六组均通过。 | [原故障](../../logs/pico-fourwire-integrity.txt) · [修复后同一检查](../../logs/iris-test-connection.txt) |
+| CCS Graph 连续块读取 | `33 00 d0 00 00 00 d8 00 00 01 01 01 01 01 00 00 00 10` 从 C28 字地址 0xD000 读到 0xD800（不含），共 2048 个 16 位字。原读校验预留了写请求头的长度，错误拒绝 4096 字节。现在按读响应的四字节状态和写请求的 21 字节头分别限长。CCS 12.8 Dual Time 已显示目标 RAM 的 FIR 输入和输出。 | [固件](../../pico-al-link/xds110/engine.c) · [输入图](../../logs/triple-graph-input.png) · [输出图](../../logs/triple-graph-output.png) · [输出与参考逐点对照](../../logs/triple-fir.csv) |
+| C28x 核心和外设 | 硬件指令断点、数据写观察点、Flash 擦写和镜像校验均有实板记录。FIR 的 PC、SP、ACC、ST1 和三个 CPU Timer 的 PRD、TIM、TCR 均已回读。 | [断点](../../logs/xds-pico-breakpoints.txt) · [Flash](../../logs/xds-pico-flash-erase.txt) · [FIR](../../logs/triple-fir.txt) · [Timer](../../logs/triple-timer.txt) |
+
+OpenOCD 主机驱动定义了 GOTO 的 transit 值 1、2、3（quickest、via capture、via idle）及 XDS110 扫描和批处理格式。C28x 内存和寄存器操作另以真实设备请求、JTAG 边沿和目标读回核对。25 项参考波形的起止状态及移位数据可离线复查。[OpenOCD xds110.c](https://github.com/openocd-org/openocd/blob/v0.12.0/src/jtag/drivers/xds110.c) · [目标波形](target-waves.json) · [扫描解析](target-scans.csv)
+
+[覆盖表](coverage.csv)逐项列出 CCS 21 主机字符串表中的 92 个命令名。编号由诊断表顺序和已知命令交叉对应；`reference_capture` 指观测到该编号，`C28x scoped` 表示按已知参数处理。其他架构、未观测参数和未覆盖命令仍需单独验证。EnergyTrace 和可编程目标电源按本项目范围排除。故障诊断可用辅助串口发送 `?` 查最近 opcode、`E` 查最后一次失败的请求前缀；该记录会保留到下一次失败或探针重启。
+
+三功能板的安路物理接口及本地 USB/IP 转发均已连续三次回读 EG4S ID 和 TDI 标记。物理后端与虚拟节点最初共用安路接口 GUID，TD 在 cable 0、1 均报打开失败，而按路径指定虚拟节点可正常扫描。将物理 MI_03 改用独立 CyUSB GUID 后，TD 在 cable 0 成功完成 61.92 秒的 SRAM 下载和 ChipWatcher BRAM 读回。[厂商下载记录](../../logs/triple-td-virtual-isolated.txt) · [ChipWatcher 读回](../../logs/triple-chipwatcher-bram.txt) · [回环实测](../../logs/triple-loopback-eg4s.txt) · [USB/IP 格式](https://docs.kernel.org/usb/usbip_protocol.html)
+
+
 2026-12-08。第一块 F280039C 板接官方 Pico，第二块同型号板接原装 XDS110（LS420APL，固件 3.0.0.43）。原装探针用 CCS 12.8.1 DSS 实测了暂停、寄存器访问、汇编单步、指令断点、数据写观察点、SRAM 读写和恢复运行。Pico 已实测四线扫描和一部分 XDS110 命令载荷。两块板各自运行原有应用。项目的接线和前一轮只读对照见 [F28003x JTAG 对照记录](../../c2000-reference.md)。
 
 ## GTI 所在的位置

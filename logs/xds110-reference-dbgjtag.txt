@@ -1,0 +1,282 @@
+## -S integrity
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Perform the Integrity scan-test on the JTAG IR]------------------------
+
+This test will use blocks of 64 32-bit words.
+This test will be applied just once.
+
+Do a test using 0xFFFFFFFF.
+Scan tests: 1, skipped: 0, failed: 0
+Do a test using 0x00000000.
+Scan tests: 2, skipped: 0, failed: 0
+Do a test using 0xFE03E0E2.
+Scan tests: 3, skipped: 0, failed: 0
+Do a test using 0x01FC1F1D.
+Scan tests: 4, skipped: 0, failed: 0
+Do a test using 0x5533CCAA.
+Scan tests: 5, skipped: 0, failed: 0
+Do a test using 0xAACC3355.
+Scan tests: 6, skipped: 0, failed: 0
+All of the values were scanned correctly.
+
+The JTAG IR Integrity scan-test has succeeded.
+
+-----[Perform the Integrity scan-test on the JTAG DR]------------------------
+
+This test will use blocks of 64 32-bit words.
+This test will be applied just once.
+
+Do a test using 0xFFFFFFFF.
+Scan tests: 1, skipped: 0, failed: 0
+Do a test using 0x00000000.
+Scan tests: 2, skipped: 0, failed: 0
+Do a test using 0xFE03E0E2.
+Scan tests: 3, skipped: 0, failed: 0
+Do a test using 0x01FC1F1D.
+Scan tests: 4, skipped: 0, failed: 0
+Do a test using 0x5533CCAA.
+Scan tests: 5, skipped: 0, failed: 0
+Do a test using 0xAACC3355.
+Scan tests: 6, skipped: 0, failed: 0
+All of the values were scanned correctly.
+
+The JTAG DR Integrity scan-test has succeeded.
+## -S pathlength
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Perform the standard path-length test on the JTAG IR and DR]-----------
+
+This path-length test uses blocks of 64 32-bit words.
+
+The test for the JTAG IR instruction path-length succeeded.
+The JTAG IR instruction path-length is 6 bits.
+
+The test for the JTAG DR bypass path-length succeeded.
+The JTAG DR bypass path-length is 1 bits.
+## -S brokenpath
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Perform the Broken Path scan-test on the JTAG IR]----------------------
+
+This test will use blocks of 64 32-bit words.
+This test will be applied just once.
+
+Do a test using 0xFFFFFFFF.
+Scan tests: 1, skipped: 0, failed: 0
+Do a test using 0x00000000.
+Scan tests: 2, skipped: 0, failed: 0
+All of the values were scanned correctly.
+
+The JTAG IR Broken Path scan-test has succeeded.
+
+-----[Perform the Broken Path scan-test on the JTAG DR]----------------------
+
+This test will use blocks of 64 32-bit words.
+This test will be applied just once.
+
+Do a test using 0xFFFFFFFF.
+Scan tests: 1, skipped: 0, failed: 0
+Do a test using 0x00000000.
+Scan tests: 2, skipped: 0, failed: 0
+All of the values were scanned correctly.
+
+The JTAG DR Broken Path scan-test has succeeded.
+## -T control,repeat=1,verbose=true
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Test the debug probe's JTAG controller hardware]-----------------------
+
+The requested test is not compatible with the TBC version.
+## -T memory,repeat=1,verbose=true
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Test the debug probe's JTAG controller memory]-------------------------
+
+The requested test is not compatible with the TBC version.
+## -T observe
+
+-----[Print the board config pathname(s)]------------------------------------
+
+E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\
+    build\ccs-reference\integrity-reference.dat
+
+-----[Print the reset-command software log-file]-----------------------------
+
+This utility has selected a 100/110/510 class product.
+This utility will load the adapter 'jioxds110.dll'.
+The library build date was 'Sep 26 2024'.
+The library build time was '10:09:41'.
+The library package version is '20.0.0.3178'.
+The library component version is '35.35.0.0'.
+The controller does not use a programmable FPGA.
+The controller has a version number of '5' (0x00000005).
+The controller has an insertion length of '0' (0x00000000).
+This utility will attempt to reset the controller.
+This utility has successfully reset the controller.
+
+-----[Print the reset-command hardware log-file]-----------------------------
+
+The scan-path will be reset by toggling the JTAG TRST signal.
+The controller is the XDS110 with USB interface.
+The link from controller to target is direct (without cable).
+The software is configured for XDS110 features.
+The controller cannot monitor the value on the EMU[0] pin.
+The controller cannot monitor the value on the EMU[1] pin.
+The controller cannot control the timing on output pins.
+The controller cannot control the timing on input pins.
+The scan-path link-delay has been set to exactly '0' (0x0000).
+
+-----[Test the debug probe's JTAG controller using observe registers]--------
+
+The requested test is not compatible with the TBC version.

@@ -1,0 +1,32 @@
+2026-12-08T21:39:33.0117758+08:00
+Setting SWD clock to 100 kHz
+0000667 W Invalid coresight component, cidr=0x0 [rom_table]
+0000676 W Invalid coresight component, cidr=0x0 [rom_table]
+0000688 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
+e000ed00:  411fc271                               |A..q|
+5c001000:  20036450                               | .dP|
+Setting SWD clock to 100 kHz
+0000622 W Invalid coresight component, cidr=0x0 [rom_table]
+0000632 W Invalid coresight component, cidr=0x0 [rom_table]
+0000644 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
+e000ed00:  411fc271                               |A..q|
+5c001000:  20036450                               | .dP|
+Setting SWD clock to 100 kHz
+0000632 W Invalid coresight component, cidr=0x0 [rom_table]
+0000641 W Invalid coresight component, cidr=0x0 [rom_table]
+0000653 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
+e000ed00:  411fc271                               |A..q|
+5c001000:  20036450                               | .dP|
+Setting SWD clock to 100 kHz
+0000557 W Invalid coresight component, cidr=0x0 [rom_table]
+0000567 W Invalid coresight component, cidr=0x0 [rom_table]
+0000579 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
+e000ed00:  411fc271                               |A..q|
+5c001000:  20036450                               | .dP|
+Setting SWD clock to 100 kHz
+0000651 W Invalid coresight component, cidr=0x0 [rom_table]
+0000660 W Invalid coresight component, cidr=0x0 [rom_table]
+0000672 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
+e000ed00:  411fc271                               |A..q|
+5c001000:  20036450                               | .dP|
+2026-12-08T21:39:47.2095450+08:00
