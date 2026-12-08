@@ -16,3 +16,7 @@ CMakeUserPresets.json
 # Local Windows metadata
 Thumbs.db
 Desktop.ini
+
+# Local Python environment and interpreter caches
+/.venv/
+__pycache__/

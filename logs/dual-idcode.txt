@@ -1,0 +1,7 @@
+AL-LINK CyUSB: opened device VID:PID 336c:1001 path=\\?\usb#vid_336c&pid_1001#6&8a0e78b&0&2#{ae18aa60-7f6a-11d4-97dd-00010229b959}
+low-phase ID 0x06014c35, marker sent 0xa596c31d, returned 0xa596c31d
+scan 1 IDCODE = 0x06014c35
+low-phase ID 0x06014c35, marker sent 0xa596c31d, returned 0xa596c31d
+scan 2 IDCODE = 0x06014c35
+low-phase ID 0x06014c35, marker sent 0xa596c31d, returned 0xa596c31d
+scan 3 IDCODE = 0x06014c35

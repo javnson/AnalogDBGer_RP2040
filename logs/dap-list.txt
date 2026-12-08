@@ -1,0 +1,5 @@
+AL-LINK CyUSB: opened device VID:PID 336c:1001 path=\\?\usb#vid_336c&pid_1001#6&8a0e78b&0&2#{ae18aa60-7f6a-11d4-97dd-00010229b959}
+AL-LINK CyUSB: opened device VID:PID 336c:1001 path=\\?\usb#vid_336c&pid_1001#6&8a0e78b&0&2#{ae18aa60-7f6a-11d4-97dd-00010229b959}
+  #   Probe/Board                       Unique ID          Target  
+-------------------------------------------------------------------
+  0   RP2040 Pico AL-Link + CMSIS-DAP   E6609CB2D3346F2A   n/a     

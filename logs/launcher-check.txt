@@ -1,0 +1,5 @@
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x90003956 in ?? ()
+0x5c001000:	0x20036450
+[Inferior 1 (Remote target) detached]

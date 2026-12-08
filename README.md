@@ -1,10 +1,12 @@
 # AnalogDBGer
 
-本项目使用官方 Raspberry Pi Pico 实现安路 AL-Link 兼容探针，目标芯片为 EG4S20NG88。实板已验证 TD 5.0.43066 的 JTAG SRAM 下载和 ChipWatcher 在线采集。
+一块官方 Raspberry Pi Pico 可同时作为 EG4S20NG88 的 AL-Link 和 STM32H743IIT6 的 CMSIS-DAP/SWD 调试器。实板已验证 STM32 硬件断点、单步，以及同一 GDB 会话期间的 TD 下载和 ChipWatcher 采集。
+
+从本目录运行 `.\h743-gdb.cmd` 启动 STM32 调试服务。接线、首次环境安装、兼容范围和实测记录见 [双调试使用说明](dual-debug.md)。
 
 ## 仓库范围
 
-当前 Git 工作树位于 `E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer`。实验源码、固件、接线说明和采样记录目前位于上一级 `E:\CtinyProj\Analog_RP2040_Dbger`。本仓库的 [.gitignore](.gitignore) 从工作树根目录生效。仅克隆本仓库时，上一级的实验资料不会随克隆取得。
+当前 Git 工作树位于 `E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer`。本次双调试的源码、固件、Windows 主机适配器和证据位于本仓库。早期 AL-Link 单功能实验资料位于上一级 `E:\CtinyProj\Analog_RP2040_Dbger`。本仓库的 [.gitignore](.gitignore) 从工作树根目录生效。仅克隆本仓库时，上一级的实验资料不会随克隆取得。
 
 ## 文件收录约定
 

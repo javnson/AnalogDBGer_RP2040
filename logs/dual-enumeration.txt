@@ -1,0 +1,10 @@
+Microsoft PnP Utility
+
+Instance ID:                USB\VID_336C&PID_1001\6&8a0e78b&0&2
+Device Description:         Anlogic AL-Link
+Class Name:                 USB
+Class GUID:                 {36fc9e60-c465-11cf-8056-444553540000}
+Manufacturer Name:          Anlogic
+Status:                     Started
+Driver Name:                oem9.inf
+
