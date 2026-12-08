@@ -25,4 +25,4 @@ Desktop.ini
 __pycache__/
 
 # ignore all the generated release files
-/release/
+/release/factory
