@@ -8,6 +8,9 @@
 #include "hardware/dma.h"
 #include "jtag_monitor.pio.h"
 #include "tusb.h"
+#if PROBE_UART_BRIDGE
+#include "uart_bridge.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 
@@ -27,8 +30,8 @@ static const tusb_desc_device_t device = {.bLength = 18,
                                           .bNumConfigurations = 1};
 static const uint8_t config[] = {
 #if PROBE_PROFILE == PROFILE_TRIPLE
-    TUD_CONFIG_DESCRIPTOR(1, 5, 0, TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN
-                          + 30 + TUD_HID_INOUT_DESC_LEN, 0, 100),
+    TUD_CONFIG_DESCRIPTOR(1, 5 + 2 * PROBE_UART_BRIDGE, 0, TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN
+                          + 30 + TUD_HID_INOUT_DESC_LEN + PROBE_UART_BRIDGE * TUD_CDC_DESC_LEN, 0, 100),
     TUD_CDC_DESCRIPTOR(0, 4, 0x81, 16, 0x01, 0x84, 64),
     TUD_VENDOR_DESCRIPTOR(2, 5, 0x02, 0x83, 64),
     9, TUSB_DESC_INTERFACE, 3, 0, 3, TUSB_CLASS_VENDOR_SPECIFIC, 0, 0, 6,
@@ -36,7 +39,10 @@ static const uint8_t config[] = {
     7, TUSB_DESC_ENDPOINT, 0x06, TUSB_XFER_BULK, 64, 0, 0,
     7, TUSB_DESC_ENDPOINT, 0x08, TUSB_XFER_BULK, 64, 0, 0,
     TUD_HID_INOUT_DESCRIPTOR(4, 7, HID_ITF_PROTOCOL_NONE,
-                             sizeof((uint8_t[]){TUD_HID_REPORT_DESC_GENERIC_INOUT(64)}), 0x05, 0x85, 64, 1)
+                             sizeof((uint8_t[]){TUD_HID_REPORT_DESC_GENERIC_INOUT(64)}), 0x05, 0x85, 64, 1),
+#if PROBE_UART_BRIDGE
+    TUD_CDC_DESCRIPTOR(5, 8, 0x86, 8, 0x07, 0x87, 64),
+#endif
 #else
     TUD_CONFIG_DESCRIPTOR(1, 3, 0, TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN, 0, 100),
     TUD_CDC_DESCRIPTOR(0, 4, 0x81, 16, 0x01, 0x82, 64), TUD_VENDOR_DESCRIPTOR(2, 5, 0x02, 0x83, 64)
@@ -53,7 +59,7 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t lang) {
                              PROBE_PRODUCT,
                              serial,
                              "Pico diagnostic console",
-                             "Pico JTAG debug", "AL-Link", "CMSIS-DAP"};
+                             "Pico JTAG debug", "AL-Link", "CMSIS-DAP", "Pico UART (GP0 TX / GP1 RX)"};
     if (index == 0) {
         str[0] = 0x0304;
         str[1] = 0x0409;
@@ -80,10 +86,20 @@ static void clear_transport(void) {
     rx = tx = sent = discard = 0;
     xds_release();
 }
-void tud_umount_cb(void) { clear_transport(); }
+void tud_umount_cb(void) {
+    clear_transport();
+#if PROBE_UART_BRIDGE
+    uart_bridge_reset();
+#endif
+}
 void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const *coding) {
-    (void)itf;
-    if (coding->bit_rate == 1200)
+#if PROBE_UART_BRIDGE
+    if (itf == UART_BRIDGE_CDC) {
+        uart_bridge_configure(coding);
+        return;
+    }
+#endif
+    if (itf == 0 && coding->bit_rate == 1200)
         boot_requested = true;
 }
 static void bulk_task(void) {
@@ -269,11 +285,17 @@ int main(void) {
 #endif
     xds_init();
     monitor_init();
+#if PROBE_UART_BRIDGE
+    uart_bridge_init();
+#endif
     tusb_init();
     for (;;) {
         tud_task();
         bulk_task();
         console_task();
+#if PROBE_UART_BRIDGE
+        uart_bridge_task();
+#endif
         if (boot_requested) {
             tud_disconnect();
             sleep_ms(650);

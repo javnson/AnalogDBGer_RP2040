@@ -11,9 +11,29 @@
 
 ## 固件和 Windows 接口
 
-按住 BOOTSEL 接入 Pico，将 [TRIPLE.uf2](firmware/profiles/TRIPLE.uf2) 复制到 RPI-RP2 根目录。重新枚举后，物理 USB 父设备为 `0451:BEF3`，修订号 `7933`。MI_02 使用 TI XDS110 Bulk 驱动，MI_03 使用安路 CyUSB，MI_04 为 CMSIS-DAP HID。MI_00/01 是诊断串口。此板 TI 序列号为 `D3346F2A`。多块板分别选择自己的序列号。[单 Pico 枚举记录](logs/triple-solo-enumeration.txt) · [宏和 Windows 驱动包](profiles.md)
+按住 BOOTSEL 接入 Pico，将 [TRIPLE.uf2](firmware/profiles/TRIPLE.uf2) 复制到 RPI-RP2 根目录。重新枚举后，物理 USB 父设备为 `0451:BEF3`，修订号 `7933`。MI_02 使用 TI XDS110 Bulk 驱动，MI_03 使用安路 CyUSB，MI_04 为 CMSIS-DAP HID。MI_00/01 是诊断串口，MI_05/06 是应用数据串口。此板 TI 序列号为 `D3346F2A`。多块板分别选择自己的序列号。[单 Pico 枚举记录](logs/triple-solo-enumeration.txt) · [宏和 Windows 驱动包](profiles.md)
 
 在[已有 Pico SDK 构建环境](profiles.md)中，将 CMake 配置改为 `-DPROBE_PROFILE=TRIPLE -DXDS110_RAM_ONLY=OFF`，再执行 `cmake --build build/profiles/TRIPLE`。输出为 `build/profiles/TRIPLE/pico_xds110.uf2`。独立 XDS110 可选择 [RAM 试用版](firmware/profiles/XDS110_RAM.uf2) 或 [Flash 常驻版](firmware/profiles/XDS110_FLASH.uf2)。本次实板使用三功能常驻版。
+
+## USB 虚拟串口
+
+Windows 已为这块 Pico 的应用数据口（MI_05/06）自动加载系统驱动 `usbser`，分配为 **COM13**。用串口终端打开此口，按目标固件设置波特率，默认可用 **115200、8N1、无流控**。原来的 **COM11**（MI_00/01）接收探针诊断命令。换电脑或换探针时，COM 号可能改变，可用设备管理器的硬件 ID 确认数据口带有 `VID_0451&PID_BEF3&MI_05`。
+
+| 官方 Pico 排针 | 目标板 3.3 V UART |
+| --- | --- |
+| 物理 1 脚 GP0，UART0 TX | 接目标 RX |
+| 物理 2 脚 GP1，UART0 RX | 接目标 TX |
+| 物理 3 脚 GND | 接目标 GND |
+
+接入目标前取下 GP0 与 GP1 之间的回环跳线。目标板独立供电。数据口双向透传二进制字节，支持 5–8 个数据位、无/奇/偶校验和 1 或 2 个停止位。串口终端应关闭软、硬件流控。
+
+**复测方法**　让 GP0 和 GP1 脱离目标 UART，短接这两脚，关闭占用数据口的终端。在安装了 pySerial 的 Python 环境中运行下列命令。脚本按序列号和接口号选择数据口并逐字节校验回读。
+
+```powershell
+python host/test-uart-loopback.py --serial D3346F2A
+```
+
+本板在 1200、9600、57600、115200、921600 五档均通过回环，包括 7E1 和 8O2。在另一轮 115200 8N1 持续收发期间，262144 字节逐字节一致，F280039C 的 IR/DR 完整性、链长和断链测试全部通过，H743 返回 CPUID `0x411FC271` 和 DBGMCU_IDCODE `0x20036450`，EG4S 三次返回 `0x06014C35` 并回读 TDI 标记。随后 COM11 也正常返回探针序列号。[五档回环结果](logs/uart-loopback.txt) · [并发实测](logs/uart-composite.txt)
 
 ## CCS 12.8、Iris 和 C2000Ware
 
