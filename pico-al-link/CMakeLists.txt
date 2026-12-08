@@ -3,12 +3,34 @@ include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
 project(pico_al_link C CXX ASM)
 pico_sdk_init()
 set(dap_source ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/debugprobe)
-add_executable(pico_al_link main.c dap_usb.c
-    ${dap_source}/probe.c ${dap_source}/sw_dp_pio.c
-    ${dap_source}/DAP.c ${dap_source}/DAP_vendor.c)
-pico_generate_pio_header(pico_al_link ${dap_source}/probe.pio)
+set(PROBE_PROFILE "DUAL" CACHE STRING "Probe profile: DUAL, AL_LINK, CMSIS_DAP, or C2000_SCAN")
+set_property(CACHE PROBE_PROFILE PROPERTY STRINGS DUAL AL_LINK CMSIS_DAP C2000_SCAN)
+set(profiles DUAL AL_LINK CMSIS_DAP C2000_SCAN)
+if(NOT PROBE_PROFILE IN_LIST profiles)
+    message(FATAL_ERROR "Unsupported PROBE_PROFILE: '${PROBE_PROFILE}'. Choose DUAL, AL_LINK, CMSIS_DAP, or C2000_SCAN.")
+endif()
+
+if(PROBE_PROFILE STREQUAL "C2000_SCAN")
+    add_executable(c2000_scan c2000_scan.c)
+    target_link_libraries(c2000_scan PRIVATE pico_stdlib hardware_watchdog)
+    pico_enable_stdio_usb(c2000_scan 1)
+    pico_enable_stdio_uart(c2000_scan 0)
+    pico_set_binary_type(c2000_scan no_flash)
+    pico_add_extra_outputs(c2000_scan)
+    return()
+endif()
+
+add_executable(pico_al_link main.c)
+target_compile_definitions(pico_al_link PRIVATE PROBE_PROFILE=PROFILE_${PROBE_PROFILE})
+if(NOT PROBE_PROFILE STREQUAL "AL_LINK")
+    target_sources(pico_al_link PRIVATE dap_usb.c
+        ${dap_source}/probe.c ${dap_source}/sw_dp_pio.c
+        ${dap_source}/DAP.c ${dap_source}/DAP_vendor.c)
+    pico_generate_pio_header(pico_al_link ${dap_source}/probe.pio)
+endif()
 target_include_directories(pico_al_link PRIVATE ${dap_source})
 target_include_directories(pico_al_link PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pico_al_link PRIVATE pico_stdlib hardware_pio pico_unique_id tinyusb_device)
+target_compile_definitions(pico_al_link PRIVATE DAP_FW_V1)
 pico_add_extra_outputs(pico_al_link)
 

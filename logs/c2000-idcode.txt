@@ -1,0 +1,14 @@
+C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO
+half_us=20 marker=a596c31d dr=0bb7902f ffffffff ffffffff ffffffff
+half_us=10 marker=596ac3e1 dr=0bb7902f ffffffff ffffffff ffffffff
+half_us=5 marker=c3a51967 dr=0bb7902f ffffffff ffffffff ffffffff
+END
+GP10 weak_down=1 weak_up=1
+GP11 weak_down=1 weak_up=1
+GP12 weak_down=0 weak_up=1
+GP13 weak_down=1 weak_up=1
+half_us=10 marker=596ac3e1 dr=0bb7902f ffffffff ffffffff ffffffff
+mode=JScan0 captured_ir=01 half_us=10 marker=596ac3e1 dr=fffffffe ffffffff ffffffff ffffffff
+mode=OScan1 captured_ir=3f half_us=10 marker=596ac3e1 dr=ffffffff ffffffff ffffffff ffffffff
+mode=OScan1 captured_ir=3f half_us=5 marker=a596c31d dr=ffffffff ffffffff ffffffff ffffffff
+END

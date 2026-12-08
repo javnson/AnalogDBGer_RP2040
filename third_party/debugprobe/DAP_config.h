@@ -43,6 +43,7 @@ This information includes:
  - Debug Access Port supported modes and settings (JTAG/SWD and SWO).
  - Optional information about a connected Target Device (for Evaluation Boards).
 */
+#include "probe_profile.h"
 #include <pico/stdlib.h>
 #include <hardware/clocks.h>
 #include <hardware/gpio.h>
@@ -173,7 +174,7 @@ __STATIC_INLINE uint8_t DAP_GetVendorString (char *str) {
 \return String length (including terminating NULL character) or 0 (no string).
 */
 __STATIC_INLINE uint8_t DAP_GetProductString (char *str) {
-  const char product[] = "Pico AL-Link + CMSIS-DAP";
+  const char product[] = PROBE_PRODUCT;
   memcpy(str, product, sizeof(product));
   return sizeof(product);
 }

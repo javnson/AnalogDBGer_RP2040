@@ -1,0 +1,22 @@
+capture,operation,marker_out,marker_in,first_data,last_data,out_packets,op_counts
+xds110-ccs1281-operations,read-registers,39671,39676,39681,39974,28,0C=12 0D=8 2D=4 2E=4
+xds110-ccs1281-operations,write-register-same-value,39979,39984,39989,40380,38,0C=18 0D=10 2D=5 2E=5
+xds110-ccs1281-operations,read-block,40385,40392,40397,40498,9,0D=4 2D=2 2E=2 33=1
+xds110-ccs1281-operations,assembly-step,40503,40510,40515,41240,68,0B=2 0C=32 0D=16 2D=8 2E=8 33=2
+xds110-ccs1281-operations,hardware-breakpoint-add,41245,41248,41253,41608,31,0D=14 2D=7 2E=7 33=2 34=1
+xds110-ccs1281-operations,run-to-breakpoint,41613,41618,41623,42682,97,0B=2 0C=36 0D=24 2D=12 2E=12 33=7 34=4
+xds110-ccs1281-operations,hardware-breakpoint-remove,42687,42694,42699,42844,13,0D=6 2D=3 2E=3 34=1
+xds110-ccs1281-operations,restore-state,42849,42854,42859,50658,122,02=1 07=1 0A=1 0B=14 0C=55 0D=23 1A=1 2D=11 2E=12 2F=1 33=2
+xds110-ccs1281-coverage,read-registers,37464,37471,37476,37765,28,0C=12 0D=8 2D=4 2E=4
+xds110-ccs1281-coverage,write-register-same-value,37770,37777,37782,38161,38,0C=18 0D=10 2D=5 2E=5
+xds110-ccs1281-coverage,read-block,38166,38173,38178,38279,9,0D=4 2D=2 2E=2 33=1
+xds110-ccs1281-coverage,assembly-step,38284,38291,38296,39015,68,0B=2 0C=32 0D=16 2D=8 2E=8 33=2
+xds110-ccs1281-coverage,hardware-breakpoint-add,39020,39025,39030,39397,31,0D=14 2D=7 2E=7 33=2 34=1
+xds110-ccs1281-coverage,run-to-breakpoint,39402,39407,39412,40455,97,0B=2 0C=36 0D=24 2D=12 2E=12 33=7 34=4
+xds110-ccs1281-coverage,hardware-breakpoint-remove,40460,40465,40470,40605,13,0D=6 2D=3 2E=3 34=1
+xds110-ccs1281-coverage,stack-read,40610,40617,40622,40799,17,0C=4 0D=6 2D=3 2E=3 33=1
+xds110-ccs1281-coverage,stack-write-same-value,40804,40809,40814,40977,14,0D=6 2D=3 2E=3 33=1 34=1
+xds110-ccs1281-coverage,watchpoint-add,40982,40987,40992,41955,89,0C=36 0D=22 2D=11 2E=11 33=4 34=5
+xds110-ccs1281-coverage,run-to-watchpoint,41960,41967,41972,44199,224,0B=37 0C=122 0D=30 2D=15 2E=15 33=4 34=1
+xds110-ccs1281-coverage,watchpoint-remove,44204,44211,44216,44553,31,0C=12 0D=8 2D=4 2E=4 33=1 34=2
+xds110-ccs1281-coverage,restore-state,44558,44565,44570,50853,122,02=1 07=1 0A=1 0B=14 0C=55 0D=23 1A=1 2D=11 2E=12 2F=1 33=2

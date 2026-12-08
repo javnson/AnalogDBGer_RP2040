@@ -1,5 +1,7 @@
 # 一块 Pico 同时调试 EG4S20NG88 和 STM32H743IIT6
 
+本文记录上一版单接口固件及其专用适配器。当前实板的 Keil、TD 和原生 USB 接口见[原生双接口使用说明](native-debug.md)。
+
 Windows x64 上，一根 Pico USB 数据线提供两条通路。TD 5.0.43066 继续通过安路 CyUSB 驱动访问 AL-Link。STM32 使用 Raspberry Pi Debug Probe 的 PIO SWD 和 Arm CMSIS-DAP 命令，通过项目随附的 pyOCD 适配器提供 GDB 服务。两侧共享安路驱动，分别读写各自的 USB 端点。
 
 | Pico 物理脚 | 信号 | 目标 |
@@ -13,7 +15,7 @@ Windows x64 上，一根 Pico USB 数据线提供两条通路。TD 5.0.43066 继
 
 ## 开始调试
 
-本机 Pico 已刷好 [双调试固件](firmware/pico-dual.uf2)，Python 环境也已配置。在本目录运行：
+使用本节流程时，Pico 应运行[旧版双调试固件](firmware/pico-dual.uf2)，并已配置 Python 环境。在本目录运行：
 
 ```powershell
 .\h743-gdb.cmd
@@ -70,6 +72,8 @@ Windows 设备管理器显示 Anlogic AL-Link。现有签名 INF 按整台 USB �
 pyOCD 在 AP#2 的 CoreSight ROM 表中报告两个无效组件，并在读取一个条目时收到 FAULT ACK。AP#0 的 Cortex-M7、FPB、DWT 探测成功，上表的内核读写控制、断点和并发测试均已完成。未验证这几个 AP#2 条目的跟踪功能。
 
 ## 从源码构建
+
+当前源码默认生成原生双接口版本，旧版单接口镜像保存在 `firmware/pico-dual.uf2`。
 
 探针在原 AL-Link 实现的基础上添加独立端点 `0x01 OUT / 0x81 IN`。USB 单包上限为 64 字节，DAP 单路逐包应答。EG4S 继续使用 `0x06 OUT / 0x82 IN / 0x08 OUT`。所需上游源文件和许可证在 [third_party](third_party/README.md)。
 

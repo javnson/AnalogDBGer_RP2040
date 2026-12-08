@@ -1,0 +1,10 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+2026-12-08T11:38:25.759066Z Connect with HaltOnConnect=false
+2026-12-08T11:38:29.088048600Z Connected, halted=false
+2026-12-08T11:38:29.369046Z PC=0x93f63
+2026-12-08T11:38:29.604048800Z PARTIDL @ 0x5d008 = 0x72580
+2026-12-08T11:38:29.831305300Z PARTIDH @ 0x5d00a = 0x5ff0500
+2026-12-08T11:38:30.060683500Z REVID @ 0x5d00c = 0x0
+2026-12-08T11:38:30.067003800Z Before disconnect, halted=false

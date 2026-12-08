@@ -2,9 +2,13 @@
 
 一块官方 Raspberry Pi Pico 可同时作为 EG4S20NG88 的 AL-Link 和 STM32H743IIT6 的 CMSIS-DAP/SWD 调试器。实板已验证 STM32 硬件断点、单步，以及同一 GDB 会话期间的 TD 下载和 ChipWatcher 采集。
 
-从本目录运行 `.\h743-gdb.cmd` 启动 STM32 调试服务。接线、首次环境安装、兼容范围和实测记录见 [双调试使用说明](dual-debug.md)。
+原生 USB 双接口固件已通过双目标实板验证。Keil µVision 使用 **CMSIS-DAP Debugger** 连接 H743，TD 使用 **Anlogic AL-Link** 连接 EG4S。安装、Keil 设置、回退和本轮实测见[原生双接口使用说明](native-debug.md)。上一版单接口固件和专用 GDB 入口见[旧版使用说明及接线表](dual-debug.md)。
+
+F280039C 四线接线、原装 XDS110 对照和 Pico 扫描原型见 [C2000 实板记录](c2000-reference.md)。CCS 操作对应的 USB 帧、GTI 说明及兼容进度见 [XDS110 分析记录](analysis/xds110/README.md)。
 
 ## 仓库范围
+
+为多块 Pico 选择双功能、仅 AL-Link 或仅 CMSIS-DAP 固件，以及准备 Windows 自动绑定驱动包，请参阅[功能宏与多设备部署](profiles.md)。
 
 当前 Git 工作树位于 `E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer`。本次双调试的源码、固件、Windows 主机适配器和证据位于本仓库。早期 AL-Link 单功能实验资料位于上一级 `E:\CtinyProj\Analog_RP2040_Dbger`。本仓库的 [.gitignore](.gitignore) 从工作树根目录生效。仅克隆本仓库时，上一级的实验资料不会随克隆取得。
 

@@ -1,3 +1,4 @@
+#include <string.h>
 #include "pico/stdlib.h"
 #include "tusb.h"
 #include "device/usbd_pvt.h"
@@ -18,8 +19,8 @@ bool dap_receive(uint8_t port) {
 
 // The CMSIS core expects the transport to supply a complete command which fits
 // both buffers. Validate variable-length SWD commands before executing them.
-static bool fits(unsigned size) {
-    if (!size || size > sizeof(request)) return false;
+static bool fits(const uint8_t *request, unsigned size) {
+    if (!size || size > DAP_PACKET_SIZE) return false;
     unsigned in = 0, out = 0;
     switch (request[0]) {
     case ID_DAP_Transfer:
@@ -77,9 +78,31 @@ static bool fits(unsigned size) {
     return in <= size && out <= sizeof(response);
 }
 
+static unsigned execute(const uint8_t *command, unsigned size, uint8_t *reply) {
+    if (fits(command, size)) return DAP_ProcessCommand(command, reply) & 0xffffu;
+    reply[0] = 0xff;
+    return 1;
+}
+
 bool dap_reply(uint8_t port, unsigned size) {
-    unsigned n = 1;
-    if (fits(size)) n = DAP_ProcessCommand(request, response) & 0xffffu;
-    else response[0] = 0xff;
+    unsigned n = execute(request, size, response);
     return usbd_edpt_xfer(port, DAP_IN, response, n);
+}
+
+// With DAP_PACKET_COUNT=1 the host reads this report before submitting the next.
+static uint8_t hid_response[DAP_PACKET_SIZE];
+void tud_hid_set_report_cb(uint8_t instance, uint8_t id, hid_report_type_t type,
+                           const uint8_t *data, uint16_t size) {
+    if (instance || id || type != HID_REPORT_TYPE_OUTPUT || !tud_hid_ready()) return;
+    memset(hid_response, 0, sizeof(hid_response));
+    execute(data, size, hid_response);
+    tud_hid_report(0, hid_response, sizeof(hid_response));
+}
+
+uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t id, hid_report_type_t type,
+                               uint8_t *data, uint16_t size) {
+    if (instance || id || type != HID_REPORT_TYPE_INPUT) return 0;
+    if (size > sizeof(hid_response)) size = sizeof(hid_response);
+    memcpy(data, hid_response, size);
+    return size;
 }
