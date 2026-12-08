@@ -1,3 +1,0 @@
-Setting SWD clock to 50 kHz
-0000446 E SWD/JTAG communication failure (No ACK); check USB cable, reduce debugger clock [dap]
-0000446 E Error while initing target: Target not detected. Check connection to target. Potentially reduce debug clock. [commander]

@@ -1,8 +1,0 @@
-0      sha256     RFC3161      
-Successfully verified: C:\Windows\System32\DriverStore\FileRepository\usbip2_filter.inf_amd64_80379cf7508afebd\usbip2_filter.sys
-
-usbip2_filter.sys / Valid / Microsoft Windows Hardware Compatibility Publisher
-0      sha256     RFC3161      
-Successfully verified: C:\Windows\System32\DriverStore\FileRepository\usbip2_ude.inf_amd64_17112bbf8e10b07d\usbip2_ude.sys
-
-usbip2_ude.sys / Valid / Microsoft Windows Hardware Compatibility Publisher

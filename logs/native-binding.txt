@@ -1,2 +1,0 @@
-USB\VID_336C&PID_1001\E6609CB2D3346F2A -> C:\WINDOWS\INF\usb.inf [Composite.Dev] (Microsoft)
-USB\VID_336C&PID_1001&MI_00\7&3258D247&0&0000 -> C:\WINDOWS\INF\oem9.inf [AnloCyUsb] (Anlogic)

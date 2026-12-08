@@ -1,6 +1,0 @@
-0000392 W Invalid coresight component, cidr=0x0 [rom_table]
-0000394 W Invalid coresight component, cidr=0x0 [rom_table]
-0000398 E Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff [rom_table]
-Core 0 (None):  Running
-e000ed00:  411fc271                               |A..q|
-5c001000:  20036450                               | .dP|

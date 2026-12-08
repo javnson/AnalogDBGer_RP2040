@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve USB captures and packed GPIO edge samples byte-for-byte.
+*.pcap binary
+*.pcapng binary
+*.edges binary

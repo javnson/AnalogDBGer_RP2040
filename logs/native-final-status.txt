@@ -1,2 +1,0 @@
-Core 0 (None):  Running
-5c001000:  20036450                               | .dP|

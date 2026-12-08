@@ -1,9 +1,0 @@
-0x90003b78 in ?? ()
-pc             0x90003b78          0x90003b78
-sp             0x2400b820          0x2400b820
-xpsr           0x1000000           [ GE=0 EXC=0 T ]
-0x8000000:	0x240008f8	0x080002b1
-0x5c001000:	0x20036450
-0x90003b7e in ?? ()
-pc             0x90003b7e          0x90003b7e
-[Inferior 1 (Remote target) detached]

@@ -1,17 +1,19 @@
 # CMake / Ninja build trees used for the Pico firmware
 /build/
-/pico-al-link/build/
+/src/build/
 /cmake-build-*/
 CMakeUserPresets.json
 
-# Windows host tool built from host/scan.c
-/host/scan.exe
+# Locally generated debug captures and superseded distribution directories
+/logs/
+/analysis_xds110/local/
+/drivers/
+/firmware/
 
 # Local checkout of the upstream Anlogic OpenOCD source
 /refs/al_openocd/
 
-# Timestamped TD session logs. Keep selected hardware evidence in logs/.
-/logs/td_*.log
+# Timestamped TD session logs
 /td_*.log
 
 # Local Windows metadata
