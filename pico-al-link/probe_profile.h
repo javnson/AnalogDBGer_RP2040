@@ -1,5 +1,6 @@
 #pragma once
 
+#define PROFILE_XDS110    4
 #define PROFILE_DUAL      1
 #define PROFILE_AL_LINK   2
 #define PROFILE_CMSIS_DAP 3
@@ -20,6 +21,11 @@
 #define PROBE_HAS_DAP 1
 #define PROBE_PRODUCT "Pico CMSIS-DAP"
 #define PROBE_USB_REV 0x7923
+#elif PROBE_PROFILE == PROFILE_XDS110
+#define PROBE_HAS_AL_LINK 0
+#define PROBE_HAS_DAP 0
+#define PROBE_PRODUCT "Pico XDS110 JTAG prototype"
+#define PROBE_USB_REV 0x0100
 #else
 #error "Select a valid PROBE_PROFILE in CMake"
 #endif

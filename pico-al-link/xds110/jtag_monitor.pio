@@ -1,0 +1,6 @@
+.program jtag_monitor
+.wrap_target
+    wait 0 gpio 6
+    wait 1 gpio 6
+    in pins, 4
+.wrap
