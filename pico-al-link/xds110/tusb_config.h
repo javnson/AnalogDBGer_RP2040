@@ -8,3 +8,7 @@
 #define CFG_TUD_CDC_TX_BUFSIZE 512
 #define CFG_TUD_VENDOR_RX_BUFSIZE 512
 #define CFG_TUD_VENDOR_TX_BUFSIZE 512
+
+#include "probe_profile.h"
+#define CFG_TUD_HID PROBE_HAS_DAP
+#define CFG_TUD_HID_EP_BUFSIZE 64

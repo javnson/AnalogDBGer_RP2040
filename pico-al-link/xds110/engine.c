@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "probe_profile.h"
 #include "swd.h"
 #include <string.h>
 #include "pico/stdlib.h"
@@ -426,7 +427,11 @@ static int dispatch(const uint8_t *p, unsigned n, uint8_t *r) {
     case 0x17:
     case 0x18:
     case 0x3a:
+#if PROBE_PROFILE == PROFILE_TRIPLE
+        return -1; // The HID interface owns the STM32 SWD pins.
+#else
         return xds_swd_command(p, n, r);
+#endif
     case 0x2b:
         if (n != 5 || u32(p + 1) != 1)
             return -1;

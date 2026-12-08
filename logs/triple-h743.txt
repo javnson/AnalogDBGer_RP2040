@@ -1,0 +1,2 @@
+0000441 E SWD/JTAG communication failure (No ACK); check USB cable, reduce debugger clock [dap]
+0000441 E Error while initing target: Target not detected. Check connection to target. Potentially reduce debug clock. [commander]

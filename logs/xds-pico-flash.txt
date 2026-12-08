@@ -1,0 +1,11 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Loading E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\build\c28-fixture\loop-flash.out
+WARNING: C28xx_CPU1: AutoRun: Target not run as the symbol "main" is not defined
+
+C28xx_CPU1: Program verification successful for E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\build\c28-fixture\loop-flash.out
+
+Signature and image verified at 80000
+Loop PC=80016 SP=420 word=1357
+PASS fixture running

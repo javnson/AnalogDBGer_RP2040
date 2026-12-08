@@ -1,0 +1,13 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+C28xx_CPU1: Program verification successful for E:\CtinyProj\Analog_RP2040_Dbger\AnalogDBGer\build\fir\fir.out
+
+pass=512 fail=0
+PC=0x8454
+SP=0x8810
+ACC=0x40ba9c95
+ST1=0x8a0b
+PARTIDL=0x72580
+test_output word address=0xd000
+PASS 512 samples, max absolute error=9.5367431640625e-7

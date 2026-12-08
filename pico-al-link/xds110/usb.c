@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "probe_profile.h"
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
 #include "hardware/structs/ssi.h"
@@ -19,14 +20,28 @@ static const tusb_desc_device_t device = {.bLength = 18,
                                           .bMaxPacketSize0 = 64,
                                           .idVendor = 0x0451,
                                           .idProduct = 0xbef3,
-                                          .bcdDevice = 0x0100,
+                                          .bcdDevice = PROBE_USB_REV,
                                           .iManufacturer = 1,
                                           .iProduct = 2,
                                           .iSerialNumber = 3,
                                           .bNumConfigurations = 1};
 static const uint8_t config[] = {
+#if PROBE_PROFILE == PROFILE_TRIPLE
+    TUD_CONFIG_DESCRIPTOR(1, 5, 0, TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN
+                          + 30 + TUD_HID_INOUT_DESC_LEN, 0, 100),
+    TUD_CDC_DESCRIPTOR(0, 4, 0x81, 16, 0x01, 0x84, 64),
+    TUD_VENDOR_DESCRIPTOR(2, 5, 0x02, 0x83, 64),
+    9, TUSB_DESC_INTERFACE, 3, 0, 3, TUSB_CLASS_VENDOR_SPECIFIC, 0, 0, 6,
+    7, TUSB_DESC_ENDPOINT, 0x82, TUSB_XFER_BULK, 64, 0, 0,
+    7, TUSB_DESC_ENDPOINT, 0x06, TUSB_XFER_BULK, 64, 0, 0,
+    7, TUSB_DESC_ENDPOINT, 0x08, TUSB_XFER_BULK, 64, 0, 0,
+    TUD_HID_INOUT_DESCRIPTOR(4, 7, HID_ITF_PROTOCOL_NONE,
+                             sizeof((uint8_t[]){TUD_HID_REPORT_DESC_GENERIC_INOUT(64)}), 0x05, 0x85, 64, 1)
+#else
     TUD_CONFIG_DESCRIPTOR(1, 3, 0, TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN, 0, 100),
-    TUD_CDC_DESCRIPTOR(0, 4, 0x81, 16, 0x01, 0x82, 64), TUD_VENDOR_DESCRIPTOR(2, 5, 0x02, 0x83, 64)};
+    TUD_CDC_DESCRIPTOR(0, 4, 0x81, 16, 0x01, 0x82, 64), TUD_VENDOR_DESCRIPTOR(2, 5, 0x02, 0x83, 64)
+#endif
+};
 static char serial[9];
 const uint8_t *tud_descriptor_device_cb(void) { return (const uint8_t *)&device; }
 const uint8_t *tud_descriptor_configuration_cb(uint8_t index) { return index ? NULL : config; }
@@ -35,10 +50,10 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t lang) {
     static uint16_t str[65];
     const char *strings[] = {NULL,
                              "AnalogDBGer",
-                             "Pico XDS110 JTAG prototype",
+                             PROBE_PRODUCT,
                              serial,
                              "Pico diagnostic console",
-                             "Pico JTAG debug"};
+                             "Pico JTAG debug", "AL-Link", "CMSIS-DAP"};
     if (index == 0) {
         str[0] = 0x0304;
         str[1] = 0x0409;
@@ -231,6 +246,10 @@ int main(void) {
     char board_id[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
     pico_get_unique_board_id_string(board_id, sizeof(board_id));
     memcpy(serial, board_id + strlen(board_id) - 8, 8);
+#endif
+#if PROBE_PROFILE == PROFILE_TRIPLE
+    extern void al_gpio_init(void);
+    al_gpio_init();
 #endif
     xds_init();
     monitor_init();

@@ -1,4 +1,4 @@
-; Windows x64, dual-function Pico only. Keep IDs in sync with probe_profile.h.
+; Windows x64, Pico dual and triple revisions only. Keep IDs in sync with probe_profile.h.
 [Version]
 Signature="$WINDOWS NT$"
 Class=USB
@@ -14,6 +14,7 @@ PnpLockdown=1
 [Models.NTamd64.10.0...16299]
 %CompositeName%=Parent,USB\VID_336C&PID_1001&REV_7921
 %ALLinkName%=ALLink,USB\VID_336C&PID_1001&REV_7921&MI_00
+%ALLinkName%=ALLink,USB\VID_0451&PID_BEF3&REV_7933&MI_03
 
 [Parent.NT]
 Include=usb.inf

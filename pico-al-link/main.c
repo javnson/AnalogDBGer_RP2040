@@ -7,11 +7,6 @@
 
 enum { TDI = 16, TDO = 17, TCK = 18, TMS = 19 };
 enum { DATA_OUT = 0x06, DATA_IN = 0x82, CONFIG_OUT = 0x08, MPS = 64 };
-static const tusb_desc_device_t device = {
-    .bLength = sizeof(device), .bDescriptorType = TUSB_DESC_DEVICE, .bcdUSB = 0x0200,
-    .bMaxPacketSize0 = 64, .idVendor = PROBE_USB_VID, .idProduct = PROBE_USB_PID,
-    .bcdDevice = PROBE_USB_REV, .iManufacturer = 1, .iProduct = 2, .iSerialNumber = 3, .bNumConfigurations = 1
-};
 enum {
     AL_ENDPOINT_COUNT = 3 + 2 * PROBE_HAS_DAP_BULK,
     INTERFACE_LEN = 9 + AL_ENDPOINT_COUNT * 7,
@@ -24,6 +19,12 @@ const uint8_t *tud_hid_descriptor_report_cb(uint8_t instance) {
     return instance == 0 ? hid_report : NULL;
 }
 #endif
+#if PROBE_PROFILE != PROFILE_TRIPLE
+static const tusb_desc_device_t device = {
+    .bLength = sizeof(device), .bDescriptorType = TUSB_DESC_DEVICE, .bcdUSB = 0x0200,
+    .bMaxPacketSize0 = 64, .idVendor = PROBE_USB_VID, .idProduct = PROBE_USB_PID,
+    .bcdDevice = PROBE_USB_REV, .iManufacturer = 1, .iProduct = 2, .iSerialNumber = 3, .bNumConfigurations = 1
+};
 static const uint8_t config[] = {
     TUD_CONFIG_DESCRIPTOR(1, PROBE_HAS_AL_LINK + PROBE_HAS_DAP, 0, CONFIG_LEN, 0, 100),
 #if PROBE_HAS_AL_LINK
@@ -63,6 +64,8 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t lang) {
     return buf;
 }
 
+#endif
+
 #if PROBE_HAS_AL_LINK
 // Keep OUT flowing while the host finishes its write before posting its IN read.
 enum { SLOTS = 256 };
@@ -89,6 +92,7 @@ static void pump(uint8_t port) {
         rx_armed = usbd_edpt_xfer(port, DATA_OUT, data_buf, MPS);
 }
 static uint16_t open_interface(uint8_t port, const tusb_desc_interface_t *desc, uint16_t len) {
+    if (desc->bInterfaceNumber != (PROBE_PROFILE == PROFILE_TRIPLE ? 3 : 0)) return 0;
     if (len < INTERFACE_LEN || desc->bInterfaceClass != TUSB_CLASS_VENDOR_SPECIFIC) return 0;
     const uint8_t *ptr = (const uint8_t *)desc + 9;
     for (int i = 0; i < AL_ENDPOINT_COUNT; ++i, ptr += 7)
@@ -166,13 +170,18 @@ void tud_mount_cb(void) { dap_reset(); }
 void tud_umount_cb(void) { dap_reset(); }
 #endif
 
-int main(void) {
+void al_gpio_init(void) {
 #if PROBE_HAS_AL_LINK
     for (unsigned pin = TDI; pin <= TMS; ++pin) gpio_init(pin);
     gpio_disable_pulls(TDO);
     gpio_put(TMS, true);
 #endif
+}
+#if PROBE_PROFILE != PROFILE_TRIPLE
+int main(void) {
+    al_gpio_init();
     tusb_init();
     for (;;) tud_task();
 }
 
+#endif

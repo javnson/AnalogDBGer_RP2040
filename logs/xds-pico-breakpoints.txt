@@ -1,0 +1,29 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+2026-12-08T12:27:25.222580Z Connected, running=true
+2026-12-08T12:27:25.248115600Z MARK read-registers
+2026-12-08T12:27:25.261619700Z PC=0x80017 ACC=0x1357 SP=0x420
+2026-12-08T12:27:25.263124600Z MARK write-register-same-value
+2026-12-08T12:27:25.274648800Z ACC readback=0x1357
+2026-12-08T12:27:25.275648500Z MARK read-block
+2026-12-08T12:27:25.277648400Z DEVCFG words=0x2580,0x7,0x500,0x5ff,0x0
+2026-12-08T12:27:25.279648300Z MARK assembly-step
+2026-12-08T12:27:25.297217100Z Step halted=true PC=0x80019
+2026-12-08T12:27:25.298217Z MARK hardware-breakpoint-add
+2026-12-08T12:27:25.317393100Z AET id=12 location=0x80017
+2026-12-08T12:27:25.318393500Z MARK run-to-breakpoint
+2026-12-08T12:27:25.350408400Z Stopped before timeout=true PC=0x80017 at requested address=true
+2026-12-08T12:27:25.351910900Z MARK hardware-breakpoint-remove
+2026-12-08T12:27:25.356414400Z MARK stack-read
+2026-12-08T12:27:25.360415200Z Stack address=0x41f value=0x0
+2026-12-08T12:27:25.362918600Z MARK stack-write-same-value
+2026-12-08T12:27:25.365421Z Stack readback=0x0
+2026-12-08T12:27:25.367425Z MARK watchpoint-add
+2026-12-08T12:27:25.389647900Z AET write watchpoint id=13 address=0x420
+2026-12-08T12:27:25.391647800Z MARK run-to-watchpoint
+2026-12-08T12:27:25.425920800Z Watchpoint run stopped before timeout=true PC=0x80013
+2026-12-08T12:27:25.427920700Z MARK watchpoint-remove
+2026-12-08T12:27:25.436434100Z MARK restore-state
+2026-12-08T12:27:25.447833100Z Before disconnect, running=true
+2026-12-08T12:27:25.777656300Z Completed reference read

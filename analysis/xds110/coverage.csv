@@ -1,0 +1,93 @@
+opcode,ccs21_host_name,triple_firmware,reference_capture
+0x00,XDS_ECHO,unsupported,
+0x01,XDS_CONNECT,C28x scoped,yes
+0x02,XDS_DISCONNECT,C28x scoped,yes
+0x03,XDS_VERSION,C28x scoped,yes
+0x04,XDS_SETTCLKDELAY,C28x scoped,yes
+0x05,XDS_SETTRST,C28x scoped,yes
+0x06,XDS_GETTRST,C28x scoped,yes
+0x07,XDS_CYCLETCLK,C28x scoped,yes
+0x08,XDS_GETJTAGSTATE,C28x scoped,
+0x09,XDS_GOTOJTAGSTATE,C28x scoped,yes
+0x0A,XDS_FIXEDSCAN,C28x scoped,yes
+0x0B,XDS_SENDSCAN,C28x scoped,yes
+0x0C,XDS_SENDRECVSCAN,C28x scoped,yes
+0x0D,XDS_SETAMBLEDELAY,C28x scoped,yes
+0x0E,XDS_SETSRST,C28x scoped,yes
+0x0F,CMAPI_CONNECT,standalone XDS SWD only,
+0x10,CMAPI_DISCONNECT,standalone XDS SWD only,
+0x11,CMAPI_ACQUIRE,standalone XDS SWD only,
+0x12,CMAPI_RELEASE,standalone XDS SWD only,
+0x13,CMAPI_MEMREAD,unsupported,
+0x14,CMAPI_MEMWRITE,unsupported,
+0x15,CMAPI_DAPREGREAD,standalone XDS SWD only,
+0x16,CMAPI_DAPREGWRITE,standalone XDS SWD only,
+0x17,SWD_CONNECT,standalone XDS SWD only,
+0x18,SWD_DISCONNECT,standalone XDS SWD only,
+0x19,SWD_ENABLESWO,unsupported,
+0x1A,SWD_DISABLESWO,C28x scoped,yes
+0x1B,SWD_REGREAD,unsupported,
+0x1C,SWD_REGWRITE,unsupported,
+0x1D,ET_SETUP,unsupported,
+0x1E,ET_CALIBRATE,unsupported,
+0x1F,ET_START,unsupported,
+0x20,ET_STOP,unsupported,
+0x21,ET_CLEANUP,unsupported,
+0x22,ET_DCDC_MCUVER,unsupported,
+0x23,ET_DCDC_POWERDOWN,unsupported,
+0x24,ET_DCDC_SETVCC,unsupported,
+0x25,ET_DCDC_RESTART,unsupported,
+0x26,DFU_MODE_SWITCH,unsupported,
+0x27,XDS_PRODUCTTEST,unsupported,
+0x28,XDS_CONNECTET,unsupported,
+0x29,XDS_REGREAD,unsupported,
+0x2A,XDS_REGWRITE,unsupported,
+0x2B,CJTAG_CONNECT,C28x scoped,yes
+0x2C,CJTAG_DISCONNECT,C28x scoped,yes
+0x2D,XDS_SELECTTAP,C28x scoped,yes
+0x2E,XDS_DESELECTTAP,C28x scoped,yes
+0x2F,XDS_JTAGISOLATE,C28x scoped,yes
+0x30,ET_SETUP_RANGE,unsupported,
+0x31,ET_SETUP_DIG,unsupported,
+0x32,XDS_SETSUPPLY,hardware out of scope,
+0x33,C28X_MEMREAD,C28x scoped,yes
+0x34,C28X_MEMWRITE,C28x scoped,yes
+0x35,C64X_MEMREAD,unsupported,
+0x36,C64X_MEMWRITE,unsupported,
+0x37,C64X_MEMREADSTAT,unsupported,
+0x38,C64X_MEMWRITESTAT,unsupported,
+0x39,XDS_POWERISOLATE,unsupported,
+0x3A,OCD_DAPREQUEST,standalone XDS SWD only,
+0x3B,OCD_SCANREQUEST,C28x scoped,yes
+0x3C,OCD_PATHMOVE,C28x scoped,
+0x3D,CMAPI_MEMREAD64,unsupported,
+0x3E,CMAPI_MEMWRITE64,unsupported,
+0x3F,XDS_EEPROMREAD,unsupported,
+0x40,XDS_EEPROMWRITE,unsupported,
+0x41,STEM_SETUP,unsupported,
+0x42,STEM_START,unsupported,
+0x43,STEM_STOP,unsupported,
+0x44,ET_SETUP_DIG_PARAM,unsupported,
+0x45,JTAG_CONNECT,unsupported,
+0x46,ET_HW_INFO,unsupported,
+0x47,ARMV7_MEMREAD,unsupported,
+0x48,ARMV7_MEMWRITE,unsupported,
+0x49,XDS_SET_PROPERTY,C28x scoped,yes
+0x4A,XDS_GETLOG,unsupported,
+0x4B,SECAP_BULKWRITE,unsupported,
+0x4C,SECAP_BULKREAD,unsupported,
+0x4D,C29X_MEMREAD,unsupported,
+0x4E,C29X_MEMWRITE,unsupported,
+0x4F,C29X_MEMREADSTAT,unsupported,
+0x50,C29X_MEMWRITESTAT,unsupported,
+0x51,TRXSPI_CONNECT,unsupported,
+0x52,TRXSPI_DISCONNECT,unsupported,
+0x53,TRXSPI_OPWRITE,unsupported,
+0x54,TRXSPI_OPREAD,unsupported,
+0x55,CMAPI_CONNECT_EX,unsupported,
+0x56,CMAPI_MEMREAD_ADIV6,unsupported,
+0x57,CMAPI_MEMWRITE_ADIV6,unsupported,
+0x58,CMAPI_DAPREGREAD_ADIV6,unsupported,
+0x59,CMAPI_DAPREGWRITE_ADIV6,unsupported,
+0x5A,CMAPI_MEMREAD64_ADIV6,unsupported,
+0x5B,CMAPI_MEMWRITE64_ADIV6,unsupported,
