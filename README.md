@@ -1,13 +1,54 @@
 # AnalogDBGer
 
-一块官方 RP2040 Pico 可按需同时提供安路 EG4S20NG88 的 AL-Link、STM32H743 的 CMSIS-DAP/SWD、F280039C 的 XDS110 和 USB 转 UART。双击 [Pico-Factory.bat](Pico-Factory.bat)，选择功能、引脚和活动指示灯，再点 **编译固件和驱动**。[量产配置说明](tools/README.md)
+一块官方 RP2040 Pico 可按需同时提供安路 EG4S20NG88 的 AL-Link、STM32H743 的 CMSIS-DAP/SWD、F280039C 的 XDS110 和 USB 转 UART。首次使用请先准备 Windows x64 构建机，再运行 [Pico-Factory.bat](Pico-Factory.bat)。
 
-也可以从仓库根目录运行批处理，构建指定板型。每次成功构建都会在 `release/factory/` 生成独立目录，其中包含 `probe.uf2`、Windows 驱动包、配置、接线表和校验清单。
+## 第一次构建前先安装 Python
+
+安装 **64 位 Python 3.10 或更高版本**，图形配置器还需要安装程序中的 **Tcl/Tk（tkinter）** 组件。批处理直接调用 `python`。使用传统安装程序时可勾选 **Add python.exe to PATH**；已有 Python 的机器，应确保运行批处理的 Windows 用户能在普通终端中直接执行 `python`。修改 PATH 后重新打开 PowerShell，在仓库根目录运行以下命令。[Python 官方 Windows 下载](https://www.python.org/downloads/windows/)
 
 ```powershell
-.\Pico-Factory.bat tools/pico-default.json --check
-.\Pico-Factory.bat tools/pico-default.json
+where.exe python
+python --version
+python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
+.\Pico-Factory.bat release/iris_node.json --check
 ```
+
+第三条应打印实际解释器路径和 Tk 版本。若 `python` 打开商店或提示找不到命令，检查当前用户的 PATH 和 Windows 应用执行别名；若只有 `py` 可用，还需让 `python` 命令生效。若缺少 `tkinter`，通过 Python 安装程序补装 Tcl/Tk。`--check` 只校验板型配置并打印 USB 布局。Iris Node 预设应列出 `xds`、`al` 和 `cdc`，完整编译与驱动打包在下一步验证。
+
+## 准备构建机并生成量产包
+
+| 构建内容 | 需要准备的工具或文件 |
+|---|---|
+| 所有板型的固件 | 安装 CMake（项目要求 3.16+）和 Ninja，将其可执行文件目录加入 PATH。重新打开终端，确认 `cmake --version`、`ninja --version` 均能输出版本。 |
+| RP2040 工具链 | 准备 Pico SDK 2.2.0（含 TinyUSB 子模块）、Arm GNU Toolchain 14_2_Rel1（`arm-none-eabi-gcc`）、picotool 和 pioasm。可通过[树莓派官方 Pico 扩展](https://github.com/raspberrypi/pico-vscode)安装对应 SDK 和工具。 |
+| 所有板型的 Windows 驱动包 | 安装带 `Inf2Cat.exe` 的 [Windows Driver Kit](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)。脚本会在 Windows Kits 的版本目录中查找 `x86/Inf2Cat.exe`；自定义位置用 `INF2CAT` 指向该文件。 |
+| 启用 XDS110 | 安装 TI CCS 的 XDS110 驱动组件。`TI_XDS110_DRIVERS` 指向包含 `xds110_debug.inf`、`xds110_debug.cat`、`i386`、`x64` 的目录。 |
+| 启用 AL-Link | 准备安路 x64 **1.2.3.20** 的 `anlocyusb.sys`。默认读取 `%SystemRoot%\System32\drivers\anlocyusb.sys`；其他位置用 `ANLOGIC_SYS` 指向文件。打包脚本会校验其 SHA-256。 |
+| 同时启用 AL-Link 和 XDS110（含 Iris Node） | 构建机还需要 **MinGW-w64 x64 GCC** 来编译 Windows DLL。可安装 MSYS2 UCRT64 GCC，并将 `MINGW_GCC` 指向其 `gcc.exe`。 |
+
+脚本默认在当前用户的 `%USERPROFILE%\.pico-sdk\` 下查找以下位置。若已安装到其他目录，在运行批处理的同一 PowerShell 中设置对应环境变量，例如 `$env:PICO_SDK_PATH = 'D:\pico-sdk\sdk\2.2.0'`（替换成实际安装位置）。双击启动配置器时，需将自定义路径保存到当前用户的环境变量中。
+
+| 环境变量 | 默认相对目录 | 指向的内容 |
+|---|---|---|
+| `PICO_SDK_PATH` | `sdk/2.2.0` | 包含 `external/pico_sdk_import.cmake` 的 SDK 根目录 |
+| `PICO_TOOLCHAIN_PATH` | `toolchain/14_2_Rel1` | 包含 `bin/arm-none-eabi-gcc.exe` 的工具链根目录 |
+| `picotool_DIR` | `picotool/2.2.0-a4/picotool` | picotool 的 CMake 包配置目录 |
+| `pioasm_DIR` | `tools/2.2.0/pioasm` | pioasm 的 CMake 包配置目录 |
+
+构建 Iris Node 批次时，从仓库根目录运行：
+
+```powershell
+.\Pico-Factory.bat release/iris_node.json
+```
+
+成功后，终端会打印 `release/factory/` 下本次批次的目录。确认其中包含 `probe.uf2`、`drivers/`、`al-loopback/`（Iris Node）、`config.json`、`pinout.txt`、`build.log` 和 `manifest.json`。需要调整功能或引脚时，双击批处理打开图形配置器，载入板型 JSON，修改后点击 **编译固件和驱动**。通用 Pico 预设见 [pico-default.json](tools/pico-default.json)。
+
+## 烧录与首件验收
+
+1. **准备工位。** 复制同一批次的完整目录。正式部署前为定制 CAT 完成适用的驱动签名，记录签名后的分发包校验值，再在管理员 PowerShell 中从批次目录执行 `.\drivers\install.ps1`。Iris Node 的 AL-Link 转发还需要工位安装 usbip-win2，并可用 `python` 启动 64 位解释器加载随包 DLL。[Windows 驱动部署与分发说明](tools/README.md#windows-x64-驱动)
+2. **烧录 Pico。** 按住 BOOTSEL，用 USB 数据线接入电脑，出现 `RPI-RP2` 盘后松开，将本批 `probe.uf2` 复制到该盘。Pico 重启后，在设备管理器中按 `manifest.json` 核对 USB 接口并记录探针序列号。
+3. **验收 Iris Node。** 按本批 `pinout.txt` 接线并共地。CCS 选择对应序列号和 F280039C 四线 JTAG，运行 **Test Connection**。在批次目录执行 `.\al-loopback\start.ps1 -Serial <探针的八位十六进制序列号>`，保持窗口运行，在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`，用安路 TD 扫描并确认 EG4S20NG88。
+4. **验收用户串口。** 断开目标串口，短接 Pico 的 UART TX 和 RX。在 `manifest.json` 的 `usb.interfaces.cdc` 对应数据 COM 口上关闭本地回显，以 115200、8N1 发送已知字符串并核对返回内容。Iris Node 预设的数据接口为 MI_04；仓库的 `test-uart-loopback.py` 固定筛选 MI_05，适用于对应布局的板型。记录批次、序列号及各项结果后再复用该批次包。
 
 | 目录 | 内容 |
 |---|---|
