@@ -38,8 +38,8 @@
     "xds": {
       "enabled": true,
       "pins": {
-        "tck": 10,
-        "tms": 11,
+        "tck": 14,
+        "tms": 15,
         "tdi": 12,
         "tdo": 13
       },

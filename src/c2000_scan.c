@@ -4,8 +4,9 @@
 #include <string.h>
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
+#include "board_pins.h"
 
-enum { TCK = 10, TMS = 11, TDI = 12, TDO = 13 };
+enum { TCK = XDS_TCK, TMS = XDS_TMS, TDI = XDS_TDI, TDO = XDS_TDO };
 static const uint32_t outputs = (1u << TCK) | (1u << TMS) | (1u << TDI);
 
 static unsigned clock_bit(bool tms, bool tdi, unsigned half_us) {
@@ -195,14 +196,16 @@ done:
 }
 
 int main(void) {
-    for (unsigned pin = TCK; pin <= TDO; ++pin) {
+    const unsigned pins[] = {TCK, TMS, TDI, TDO};
+    for (unsigned i = 0; i < count_of(pins); ++i) {
+        unsigned pin = pins[i];
         gpio_init(pin);
         gpio_disable_pulls(pin);
     }
     stdio_init_all();
     for (;;) {
         int ch = getchar_timeout_us(50000);
-        if (ch == '?') puts("C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO");
+        if (ch == '?') printf("C2000_SCAN GP%d=TCK GP%d=TMS GP%d=TDI GP%d=TDO\n", TCK, TMS, TDI, TDO);
         if (ch == 'i') {
             scan(20, 0xa596c31d, RESET_DR);
             scan(10, 0x596ac3e1, RESET_DR);
@@ -210,7 +213,8 @@ int main(void) {
             puts("END");
         }
         if (ch == 'd') {
-            for (unsigned pin = TCK; pin <= TDO; ++pin) {
+            for (unsigned i = 0; i < count_of(pins); ++i) {
+                unsigned pin = pins[i];
                 gpio_pull_down(pin);
                 busy_wait_us_32(100);
                 unsigned down = gpio_get(pin);

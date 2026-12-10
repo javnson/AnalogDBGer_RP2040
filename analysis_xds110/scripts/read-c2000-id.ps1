@@ -14,7 +14,8 @@ try {
     $device.Open()
     $device.Write('?')
     $banner = $device.ReadLine().Trim()
-    if ($banner -ne 'C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO') {
+    if ($banner -notin @('C2000_SCAN GP14=TCK GP15=TMS GP12=TDI GP13=TDO',
+                         'C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO')) {
         throw "Unexpected firmware on $Port."
     }
     $checked = $true

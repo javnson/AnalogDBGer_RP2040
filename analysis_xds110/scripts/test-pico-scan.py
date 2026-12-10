@@ -63,7 +63,8 @@ def main():
     if args.port:
         with serial.Serial(args.port, 115200, timeout=2, write_timeout=2) as port:
             port.write(b"?")
-            if port.readline().strip() != b"C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO":
+            if port.readline().strip() not in (b"C2000_SCAN GP14=TCK GP15=TMS GP12=TDI GP13=TDO",
+                                               b"C2000_SCAN GP10=TCK GP11=TMS GP12=TDI GP13=TDO"):
                 raise RuntimeError("Unexpected diagnostic firmware")
             port.write(b"x")
             exercise(lambda request: cdc_exchange(port, request), False)

@@ -4,6 +4,8 @@
 
 ## Pico 的最小扫描程序
 
+当前源码生成的 `C2000_SCAN` 使用 GP14/TCK（物理 19）、GP15/TMS（20）、GP12/TDI（16）、GP13/TDO（17）。以下为 2026-12-08 的复测记录，链接指向当日针序的历史固件。
+
 `PROBE_PROFILE=C2000_SCAN` 生成 RAM 专用镜像，使用 GP10/TCK、GP11/TMS、GP12/TDI、GP13/TDO。官方 Pico 对应物理脚 14、15、16、17，地线可接物理脚 13。BOOTSEL 模式下将 [C2000_SCAN.uf2](https://github.com/javnson/AnalogDBGer_RP2040/blob/b45e0ae81c468d194b6399ca4629066fa100194f/firmware/profiles/C2000_SCAN.uf2) 复制到 RPI-RP2。程序运行时会枚举为 USB CDC 串口。用设备管理器中的实际 COM 号替换示例中的 COM8。
 
 ```powershell

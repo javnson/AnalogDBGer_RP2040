@@ -38,7 +38,8 @@ def instructions(name, config, usb):
              "、".join(NAMES[k] for k in PROFILES[name]) + "。", "",
              "## 烧录 Pico", "",
              "按住 Pico 的 BOOTSEL，用可传数据的 USB 线接入电脑，松开按键。将本目录的 "
-             "`probe.uf2` 复制到 `RPI-RP2` 盘根目录。复制完成后 Pico 自动重启。",
+             "`probe.uf2` 复制到 `RPI-RP2` 盘根目录。复制完成后 Pico 自动重启。"
+             "安装驱动前确认启动盘已消失。如果只看到启动盘，松开 BOOTSEL，普通拔插一次。",
              "", "## 安装 Windows x64 驱动", "",
              f"解压整个包，在设备管理器核对 USB 标识 `{usb['vid']}:{usb['pid']}`、修订号 `{usb['revision']}`。"]
     if "dap" in interfaces:
@@ -58,10 +59,29 @@ def instructions(name, config, usb):
     lines += ["", "遇到“主题中没有签名”时，关闭手动 INF 安装窗口并使用上面的 BAT。"
               "顶层 probe-*.inf/CAT 为可选的定制驱动包，供发布方签名后部署。"]
     if {"al", "xds"} <= interfaces.keys():
-        lines += ["", "此组合使用本机 USB/IP 转发供 TD 识别独立的安路设备。安装 usbip-win2 和 64 位 Python，"
-                  "将 D3346F2A 换成实际序列号，保持第一个终端运行，在第二个终端挂载后用 TD 扫描 Cable 0。",
-                  "", "```bat", r"al-loopback\start.bat D3346F2A",
-                  "usbip.exe attach -r 127.0.0.1 -b 1-1", "```"]
+        lines += ["", "### 在 TD 中使用 AL-Link", "",
+                  "安装 64 位 Python 和带签名的 x64 USB/IP 客户端及其虚拟控制器驱动。"
+                  "[usbip-win2 发布页](https://github.com/vadimgrn/usbip-win2/releases)",
+                  "", "双击本配置目录的 **AL-Link.exe**。程序自动识别一块本配置的 Pico 并挂载到 USB/IP。"
+                  "在 Windows 通知区域查看挂载端口，然后在 TD 中使用 Cable 0。结束 TD 会话后，"
+                  "右击托盘图标选 **退出并卸载**。接入多块具有 XDS110 和 AL-Link 接口的 Pico 时，"
+                  "在托盘菜单的 **选择 Pico** 中点选设备；列表自动显示各板的八位序列号。"
+                  "切换前先结束 TD 当前调试会话，程序会依次卸载原设备和挂载所选设备。",
+                  "", "首次从手动转发切换时，先退出 TD，用 `usbip.exe port` 确认本机 1-1 的当前端口，"
+                  "执行 `usbip.exe detach -p 端口号`，再关闭旧转发窗口。",
+                  "", "#### 手动启动与排错",
+                  "", "在配置包根目录打开命令提示符。将示例序列号换成实际值。第一条应返回包含 "
+                  f"`MI_{interfaces['al']:02X}` 的接口路径。第二条启动转发，显示 `127.0.0.1:3240/1-1` 后保持此窗口打开。",
+                  "", "```bat", r"drivers\bind-al.exe --path D3346F2A", r"al-loopback\start.bat D3346F2A", "```",
+                  "", "在第二个窗口运行以下命令。若安装到其他位置，替换 usbip.exe 的路径。",
+                  "", "```bat", r'"%ProgramFiles%\USBip\usbip.exe" attach -r 127.0.0.1 -b 1-1',
+                  r'"%ProgramFiles%\USBip\usbip.exe" port', "```",
+                  "", "确认端口列出 `336c:1001`，设备管理器中对应的虚拟设备显示为 Anlogic AL-Link，然后在 TD 扫描 Cable 0。"]
+        lines += ["", f"若设备管理器将 `MI_{interfaces['al']:02X}` 显示为 TI 辅助串口，在管理员命令提示符执行 "
+                  "`drivers\\install.bat 实际序列号`，然后用 `drivers\\bind-al.exe --path 实际序列号` "
+                  "核实当前安路后端。挂载成功后，`usbip.exe port` 应显示 `336c:1001`。"
+                  "普通重插 Pico 后，如果虚拟设备仍在但无法通信，先按其当前端口执行 "
+                  "`usbip.exe detach -p 端口号`，再运行上面的 attach 命令。"]
     lines += ["", "## 引脚连接", "", "各目标板独立供电，使用 3.3 V 逻辑，与 Pico 共地。箭头以 Pico 为起点。",
               "", "| 功能 / 信号 | Pico GPIO | Pico 物理脚 | 连接 |", "|---|---|---|---|",
               "| GND | GND | 3 | 接每块目标板 GND |"]

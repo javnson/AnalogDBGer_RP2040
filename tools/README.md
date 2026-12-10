@@ -40,10 +40,12 @@
 
 ## Windows x64 驱动
 
+托盘入口自动列出已接入、带 XDS110 和 AL-Link 的本项目 Pico。仅一块时自动挂载，多块时点击 **选择 Pico** 菜单中的设备即可切换。
+
 烧录并接入 Pico，在管理员命令提示符中进入批次目录并执行 `drivers\install.bat`。安路板型支持在命令末尾指定八位序列号。若提示需要重启，重启后重跑命令。原 `install.ps1` 入口也调用同一 BAT。
 
 - HID 和 USB CDC 使用 Windows 内置类驱动，XDS110 使用 CCS 原签名调试驱动。带 XDS110 的板型保留诊断口，UART 数据口按发布清单的接口号识别。
-- AL-Link 使用原版 x64 1.2.3.20 的 INF/CAT/SYS 及随包的 `bind-al.exe`。绑定工具识别本配置的 USB 修订号，并将对应物理接口绑定到已暂存的安路驱动。AL-Link 与 XDS110 同时启用时，还会设置物理后端 GUID。工位安装 usbip-win2 和 64 位 Python 后，运行 `al-loopback/start.bat 实际序列号`，再在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`。
+- AL-Link 使用原版 x64 1.2.3.20 的 INF/CAT/SYS 及随包的 `bind-al.exe`。绑定工具识别本配置的 USB 修订号，并将对应物理接口绑定到已暂存的安路驱动。AL-Link 与 XDS110 同时启用时，还会设置物理后端 GUID。工位安装 usbip-win2 和 64 位 Python 后，双击配置包中的 `AL-Link.exe`，自动识别 Pico 并挂载，右击托盘图标可退出并卸载。构建该入口使用 Windows 的 .NET Framework 4.x C# 编译器，可通过 `CSC` 指定路径。手动转发和排错命令见随包 README。
 - 构建机可用 `TI_XDS110_DRIVERS` 和 `ANLOGIC_DRIVER_DIR` 指定厂商包目录。安路绑定工具需要 MinGW-w64 x64 GCC（`MINGW_GCC`）。厂商包校验使用微软 Windows SDK 的 SignTool（`SIGNTOOL`）。安装电脑无需安装签名工具。
 - “主题中没有签名”可出现在直接安装 `probe-*.inf` 时。该组 INF/CAT 为可选的定制方案，需要发布方签名。默认 BAT 仅使用系统类驱动及厂商原包。厂商标识和驱动的对外分发仍需相应授权。
 

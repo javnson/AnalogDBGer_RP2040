@@ -80,21 +80,30 @@ def installers(folder, usb):
     itf = usb["interfaces"]
     lines = ["@echo off", "setlocal", 'pushd "%~dp0" || exit /b 1',
              'if /i "%~1"=="--help" goto usage']
+    vendor_infs = []
     if "xds" in itf:
-        lines += ['"%SystemRoot%\\System32\\pnputil.exe" /add-driver "ti\\xds110_debug.inf" /install',
-                  'set "rc=%errorlevel%"', 'if "%rc%"=="3010" goto reboot', 'if not "%rc%"=="0" goto failed']
+        vendor_infs.append(r"ti\xds110_debug.inf")
     if "al" in itf and usb["interface_count"] == 1:
-        lines += ['"%SystemRoot%\\System32\\pnputil.exe" /add-driver "anlogic\\anlocyusb.inf" /install',
-                  'set "rc=%errorlevel%"', 'if "%rc%"=="3010" goto reboot', 'if not "%rc%"=="0" goto failed']
-    elif "al" in itf:
-        lines += ['"bind-al.exe" --install %1', 'set "rc=%errorlevel%"',
+        vendor_infs.append(r"anlogic\anlocyusb.inf")
+    for filename in vendor_infs:
+        lines += [f'set "step=PnPUtil {filename}"', 'echo [%step%]',
+                  f'"%SystemRoot%\\System32\\pnputil.exe" /add-driver "{filename}" /install',
+                  'set "rc=%errorlevel%"', 'echo PnPUtil exit code %rc%.',
+                  'if "%rc%"=="3010" goto reboot',
+                  'if "%rc%"=="259" echo No device updated. A matching device may already have a driver or be absent.',
+                  'if not "%rc%"=="0" if not "%rc%"=="259" goto failed']
+    if "al" in itf and usb["interface_count"] > 1:
+        lines += [f'set "step=bind-al.exe MI_{itf["al"]:02X}"', 'echo [%step%]',
+                  '"bind-al.exe" --install %1', 'set "rc=%errorlevel%"', 'echo bind-al.exe exit code %rc%.',
                   'if "%rc%"=="2" goto reboot', 'if not "%rc%"=="0" goto failed']
     if "al" not in itf and "xds" not in itf:
         lines.append("echo Windows loads its built-in USB class drivers when you connect the flashed Pico.")
-    lines += ["echo Completed.", "popd", "exit /b 0", ":usage",
+    if {"al", "xds"} <= itf.keys():
+        lines.append("echo For TD, start AL-Link.exe in the package root.")
+    lines += ["echo Driver setup completed.", "popd", "exit /b 0", ":usage",
               "echo install.bat [PicoSerial] - run as administrator with the flashed Pico connected.",
               "popd", "exit /b 0", ":reboot", "echo Restart Windows and run install.bat again.",
-              "popd", "exit /b 3010", ":failed", "echo Install failed. Check administrator rights and the device / driver error above.",
+              "popd", "exit /b 3010", ":failed", "echo Failed at %step% with exit code %rc%.",
               "popd", "exit /b %rc%"]
     (folder / "install.bat").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\r\n")
     (folder / "install.ps1").write_text('& "$PSScriptRoot/install.bat" @args\nexit $LASTEXITCODE\n', encoding="ascii")
@@ -163,8 +172,14 @@ def package(usb, folder, run):
     if "al" in itf and "xds" in itf:
         host = folder.parent / "al-loopback"
         host.mkdir()
-        for name in ("al-link-loopback.py", "start-al-loopback.ps1"):
+        for name in ("al-link-loopback.py", "al_link_session.py", "start-al-loopback.ps1"):
             shutil.copyfile(AL_TOOLS / name, host / name)
+        framework = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319"
+        csc = locate("csc.exe", "CSC", [(framework, "csc.exe")])
+        run([csc, "/nologo", "/target:winexe", "/platform:x64", "/codepage:65001",
+             "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
+             f"/win32icon:{AL_TOOLS / 'al-link.ico'}", f"/out:{folder.parent / 'AL-Link.exe'}",
+             str(AL_TOOLS / "ALLinkTray.cs")])
         gcc = locate("gcc.exe", "MINGW_GCC", [(Path("C:/msys64"), "ucrt64/bin/gcc.exe")])
         run([gcc, "-shared", "-O2", "-I" + str(AL_TOOLS),
              str(ROOT / "third_party/al_openocd/al_link_cyusb.c"), "-lsetupapi", "-o", str(host / "al-cyusb.dll")],

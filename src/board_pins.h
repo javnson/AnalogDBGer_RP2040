@@ -6,8 +6,8 @@
 #define AL_TDO 17
 #define AL_TCK 18
 #define AL_TMS 19
-#define XDS_TCK 10
-#define XDS_TMS 11
+#define XDS_TCK 14
+#define XDS_TMS 15
 #define XDS_TDI 12
 #define XDS_TDO 13
 #define DAP_SWCLK 2

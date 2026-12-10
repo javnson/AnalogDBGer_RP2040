@@ -41,6 +41,8 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 .\Pico-Factory.bat release/iris_node.json
 ```
 
+本批起，所有带 XDS110 的标准配置和 Iris Node 预设均使用 GP14/TCK、GP15/TMS。旧批次曾使用 GP10/TCK、GP11/TMS。同一功能组合沿用原 USB 修订号，辨别接线请查看所烧批次的 `pinout.txt`。
+
 成功后，终端会打印 `release/factory/` 下本次批次的目录。确认其中包含 `probe.uf2`、`drivers/`、`al-loopback/`（Iris Node）、`config.json`、`pinout.txt`、`build.log` 和 `manifest.json`。需要调整功能或引脚时，双击批处理打开图形配置器，载入板型 JSON，修改后点击 **编译固件和驱动**。通用 Pico 预设见 [pico-default.json](tools/pico-default.json)。
 
 ## 生成 GitHub Release 发布包
@@ -66,7 +68,7 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 
 1. **准备工位。** 复制同一批次的完整目录。烧录并连接 Pico 后，从本批目录在管理员命令提示符运行 `drivers\install.bat`。Windows 使用系统类驱动、TI 原签名驱动和安路原签名驱动；安路接口由随包工具按板型绑定。Iris Node 的 AL-Link 转发还需要工位安装 usbip-win2，并可用 `python` 启动 64 位解释器加载随包 DLL。[Windows 驱动部署与分发说明](tools/README.md#windows-x64-驱动)
 2. **烧录 Pico。** 按住 BOOTSEL，用 USB 数据线接入电脑，出现 `RPI-RP2` 盘后松开，将本批 `probe.uf2` 复制到该盘。Pico 重启后，在设备管理器中按 `manifest.json` 核对 USB 接口并记录探针序列号。
-3. **验收 Iris Node。** 按本批 `pinout.txt` 接线并共地。CCS 选择对应序列号和 F280039C 四线 JTAG，运行 **Test Connection**。在批次目录执行 `al-loopback\start.bat <实际八位序列号>`，保持窗口运行，在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`，用安路 TD 扫描并确认 EG4S20NG88。
+3. **验收 Iris Node。** 按本批 `pinout.txt` 接线并共地。CCS 选择对应序列号和 F280039C 四线 JTAG，运行 **Test Connection**。双击批次目录中的 `AL-Link.exe`，在通知区域确认端口已挂载后，用安路 TD 扫描 Cable 0 并确认 EG4S20NG88。
 4. **验收用户串口。** 断开目标串口，短接 Pico 的 UART TX 和 RX。在 `manifest.json` 的 `usb.interfaces.cdc` 对应数据 COM 口上关闭本地回显，以 115200、8N1 发送已知字符串并核对返回内容。Iris Node 预设的数据接口为 MI_04；仓库的 `test-uart-loopback.py` 固定筛选 MI_05，适用于对应布局的板型。记录批次、序列号及各项结果后再复用该批次包。
 
 | 目录 | 内容 |
@@ -85,14 +87,14 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 |---|---|
 | AL-Link · EG4S20NG88 | GP16（21）→ TDI，GP17（22）← TDO，GP18（24）→ TCK，GP19（25）→ TMS；目标芯片对应 25、21、26、22 脚 |
 | CMSIS-DAP · STM32H743 | GP2（4）→ SWCLK / PA14，GP3（5）↔ SWDIO / PA13 |
-| XDS110 · F280039C | GP10（14）→ TCK，GP11（15）→ TMS，GP12（16）→ TDI，GP13（17）← TDO |
+| XDS110 · F280039C | GP14（19）→ TCK，GP15（20）→ TMS，GP12（16）→ TDI，GP13（17）← TDO |
 | USB CDC UART | GP0（1）→ 目标 RX，GP1（2）← 目标 TX，GND（3）接目标 GND |
 
 ## 在开发工具中使用
 
 - **CCS** 选择 XDS110、F280039C 和四线 JTAG，按板卡序列号选探针，在 Target Configuration 中运行 Test Connection。[CCS 测试与命令分析](analysis_xds110/README.md)
 - **Keil** 选择 CMSIS-DAP Debugger 和 SW。使用 GDB 时可运行 `.\h743-gdb.cmd -u 探针序列号`，服务默认监听本机 3333 端口；需安装支持 STM32H743 的 pyOCD。
-- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，按批次驱动包部署后启动 `al-loopback/start.bat` 并挂载本机 USB/IP 设备。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
+- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，按批次驱动包部署后双击 `AL-Link.exe`。结束 TD 后右击托盘图标，选择 **退出并卸载**。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
 - **串口终端** 根据发布清单的 `interfaces.cdc` 识别数据口，常用参数为 115200、8N1、无流控。带 XDS110 的配置还有独立的诊断口。
 
 本地日志、构建缓存和发布包由 [.gitignore](.gitignore) 排除。量产批次的固件和驱动可随配置重新生成。

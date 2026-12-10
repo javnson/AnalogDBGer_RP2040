@@ -5,6 +5,7 @@ import ctypes as ct
 import subprocess
 import socket
 import struct
+import sys
 from pathlib import Path
 
 HEADER = struct.Struct("!HHI")
@@ -126,6 +127,7 @@ async def serve_urbs(reader, writer, pico, serial):
 
 async def main(args):
     owned = asyncio.Lock()
+    disconnected = asyncio.Event()
     async def client(reader, writer):
         pico = None
         try:
@@ -157,9 +159,14 @@ async def main(args):
         finally:
             if pico:
                 pico.close()
+                disconnected.set()
             writer.close()
     server = await asyncio.start_server(client, "127.0.0.1", args.port)
     async with server:
+        if args.tray:
+            from al_link_session import run_session
+            await run_session(args.serial, args.port, disconnected)
+            return
         print(f"Pico {args.serial} AL-Link on 127.0.0.1:{args.port}/{BUS.decode()}", flush=True)
         await server.serve_forever()
 
@@ -168,10 +175,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--path")
     parser.add_argument("--serial", required=True)
+    parser.add_argument("--tray", action="store_true", help="attach for the lifetime of the tray application")
     parser.add_argument("--port", type=int, default=3240)
     parser.add_argument("--dll", type=Path, default=Path(__file__).resolve().parents[2] / "build/al-cyusb.dll")
     args = parser.parse_args()
-    if not args.path:
-        binder = Path(__file__).resolve().parents[1] / "drivers/bind-al.exe"
-        args.path = subprocess.check_output([str(binder), "--path", args.serial], text=True).strip()
-    asyncio.run(main(args))
+    binder = Path(__file__).resolve().parents[1] / "drivers/bind-al.exe"
+    try:
+        if not args.path:
+            args.path = subprocess.check_output([str(binder), "--tray-path" if args.tray else "--path", args.serial], text=True,
+                                                creationflags=subprocess.CREATE_NO_WINDOW).strip()
+        asyncio.run(main(args))
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        if getattr(exc, "winerror", None) == 10048:
+            sys.exit("转发端口正在使用。请先结束旧的 start.bat 转发，再启动托盘。")
+        sys.exit(str(exc))
