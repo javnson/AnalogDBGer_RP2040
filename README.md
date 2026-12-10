@@ -43,6 +43,25 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 
 成功后，终端会打印 `release/factory/` 下本次批次的目录。确认其中包含 `probe.uf2`、`drivers/`、`al-loopback/`（Iris Node）、`config.json`、`pinout.txt`、`build.log` 和 `manifest.json`。需要调整功能或引脚时，双击批处理打开图形配置器，载入板型 JSON，修改后点击 **编译固件和驱动**。通用 Pico 预设见 [pico-default.json](tools/pico-default.json)。
 
+## 生成 GitHub Release 发布包
+
+在具备上述完整构建环境的 Windows x64 机器上，运行根目录的 [Pack-Release.bat](Pack-Release.bat)，或执行 `python tools/pack.py`。脚本基于 [官方 Pico 引脚预设](tools/pico-default.json) 构建以下十种配置，并在全部成功后将本次批次写入 `release/packs/AnalogDBGer-<时间戳>/`。
+
+| 配置目录 | 启用功能 |
+|---|---|
+| `UART2USB` | USB 转 UART |
+| `DAPLINK` | CMSIS-DAP / SWD |
+| `DAPLINK_UART` | CMSIS-DAP、UART |
+| `DAPLINK_ALLINK` | CMSIS-DAP、安路 AL-Link |
+| `DAPLINK_ALLINK_UART` | CMSIS-DAP、安路 AL-Link、UART |
+| `XDS110` | XDS110 四线 JTAG |
+| `XDS110_UART(std)` | XDS110、标准引脚 UART（GP0 TX、GP1 RX） |
+| `XDS110_ALLINK` | XDS110、安路 AL-Link |
+| `XDS110_ALLINK_UART` | XDS110、安路 AL-Link、UART |
+| `FULL` | 全部四项 |
+
+批次目录内的 ZIP 和 `SHA256SUMS.txt` 可作为 GitHub Release 附件。ZIP 里每个配置目录都包含常驻固件、对应驱动、接线清单及中文 README。构建机生成的定制 CAT 尚待正式签名；发布方完成签名后应重新计算清单和发布包校验值。对外分发厂商驱动和使用兼容 VID/PID 时，需具备相应授权。
+
 ## 烧录与首件验收
 
 1. **准备工位。** 复制同一批次的完整目录。正式部署前为定制 CAT 完成适用的驱动签名，记录签名后的分发包校验值，再在管理员 PowerShell 中从批次目录执行 `.\drivers\install.ps1`。Iris Node 的 AL-Link 转发还需要工位安装 usbip-win2，并可用 `python` 启动 64 位解释器加载随包 DLL。[Windows 驱动部署与分发说明](tools/README.md#windows-x64-驱动)
