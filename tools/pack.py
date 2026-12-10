@@ -46,20 +46,21 @@ def instructions(name, config, usb):
     if "cdc" in interfaces:
         lines += ["", f"数据串口使用 Windows 自带的 usbser，设备管理器中查找 `MI_{interfaces['cdc']:02X}` 对应的 COM 口。"
                   "串口终端按目标波特率设置，默认 115200、8N1、无流控。"]
+    lines += ["", "烧录并接入本配置的 Pico 后，在管理员命令提示符中进入本目录，运行下列批处理。"
+              "它使用 Windows 自带驱动及本配置随附的原签名厂商包。", "", "```bat",
+              r"drivers\install.bat", "```"]
     if "xds" in interfaces:
-        lines += ["", "安装 CCS 的 XDS110 驱动，或在管理员 PowerShell 中从本配置目录运行 "
-                  "`pnputil /add-driver .\\drivers\\ti\\xds110_debug.inf /install`。"
-                  "在 CCS 中选择 XDS110、TMS320F280039C 和四线 JTAG，执行 **Test Connection**。"
-                  "MI_00 为探针诊断口，MI_02 为调试接口。"]
+        lines += ["", "BAT 安装 TI 原版调试驱动。CCS 选择 XDS110、TMS320F280039C 和四线 JTAG，执行 Test Connection。"
+                  "MI_00 为诊断口，MI_02 为调试接口。"]
     if "al" in interfaces:
-        lines += ["", "安装安路 TD 及其 x64 AL-Link 驱动。复合板型需将安路 CyUSB 绑定到 "
-                  f"`MI_{interfaces['al']:02X}`。本包的 `drivers/probe-al.inf` 包含对应接口设置。"]
-    lines += ["", "随包定制 INF 的 CAT 由构建机生成，正式 Windows 部署需使用已签名的定制驱动包。"
-              "取得签名包后，从本配置目录在管理员 PowerShell 执行 `.\\drivers\\install.ps1`。"]
+        lines += ["", f"BAT 通过随包绑定工具为本配置 Pico 的 MI_{interfaces['al']:02X} 安装安路原签名驱动。"
+                  "多块相同配置的 Pico 可以在 install.bat 后指定板卡的八位序列号。"]
+    lines += ["", "遇到“主题中没有签名”时，关闭手动 INF 安装窗口并使用上面的 BAT。"
+              "顶层 probe-*.inf/CAT 为可选的定制驱动包，供发布方签名后部署。"]
     if {"al", "xds"} <= interfaces.keys():
         lines += ["", "此组合使用本机 USB/IP 转发供 TD 识别独立的安路设备。安装 usbip-win2 和 64 位 Python，"
-                  "按实际序列号运行下列命令，保持第一个终端运行，在第二个终端挂载后用 TD 扫描 Cable 0。",
-                  "", "```powershell", ".\\al-loopback\\start.ps1 -Serial <Pico序列号>",
+                  "将 D3346F2A 换成实际序列号，保持第一个终端运行，在第二个终端挂载后用 TD 扫描 Cable 0。",
+                  "", "```bat", r"al-loopback\start.bat D3346F2A",
                   "usbip.exe attach -r 127.0.0.1 -b 1-1", "```"]
     lines += ["", "## 引脚连接", "", "各目标板独立供电，使用 3.3 V 逻辑，与 Pico 共地。箭头以 Pico 为起点。",
               "", "| 功能 / 信号 | Pico GPIO | Pico 物理脚 | 连接 |", "|---|---|---|---|",

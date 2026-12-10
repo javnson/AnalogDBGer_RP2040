@@ -119,7 +119,7 @@ def build(c, output):
             wiring.append(f"GP{pin:02d}  {str(HEADER.get(pin, '板载')):>3}  {label}")
         (release / "pinout.txt").write_text("\n".join(wiring) + "\n", encoding="utf-8-sig")
         manifest = dict(board="Raspberry Pi Pico RP2040", usb=usb, gpio=owners,
-                        catalogs="Custom catalogs generated; production signature required",
+                        catalogs="Default installer uses Windows and signed vendor drivers; optional custom catalogs are unsigned",
                         sha256={p.relative_to(release).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                 for p in sorted(release.rglob("*")) if p.is_file()})
         (release / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",

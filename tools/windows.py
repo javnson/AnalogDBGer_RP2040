@@ -47,6 +47,59 @@ def inbox(folder, name, cls, guid, models, base, section, suffixes):
     inf(folder, name, cls, guid, [(title, "Bind", hwid) for title, hwid in models], body)
 
 
+def signed_anlogic(folder, source, usb, kit, run):
+    if os.environ.get("ANLOGIC_DRIVER_DIR"):
+        dirs = [Path(os.environ["ANLOGIC_DRIVER_DIR"])]
+    else:
+        store = Path(os.environ["SystemRoot"]) / "System32/DriverStore/FileRepository"
+        dirs = [source.parent, *store.glob("anlocyusb.inf_amd64_*")]
+    expected = hashlib.sha256(source.read_bytes()).digest()
+    vendor = next((d for d in dirs if all((d / ("anlocyusb." + ext)).is_file() for ext in ("inf", "cat", "sys"))
+                   and hashlib.sha256((d / "anlocyusb.sys").read_bytes()).digest() == expected), None)
+    if vendor is None:
+        raise ValueError("请用 ANLOGIC_DRIVER_DIR 指定与 SYS 匹配的原签名 INF/CAT/SYS 目录")
+    dest = folder / "anlogic"
+    dest.mkdir()
+    tool = locate("signtool.exe", "SIGNTOOL", [(kit, "*/x64/signtool.exe")])
+    for ext in ("inf", "cat", "sys"):
+        shutil.copyfile(vendor / ("anlocyusb." + ext), dest / ("anlocyusb." + ext))
+    for member in ("anlocyusb.inf", "anlocyusb.sys"):
+        run([tool, "verify", "/kp", "/c", str(dest / "anlocyusb.cat"), str(dest / member)])
+    if usb["interface_count"] == 1:
+        return
+    gcc = locate("gcc.exe", "MINGW_GCC", [(Path("C:/msys64"), "ucrt64/bin/gcc.exe")])
+    usb_id = f"VID_{usb['vid']}&PID_{usb['pid']}"
+    run([gcc, "-O2", "-Wall", f'-DPROFILE_HW="{usb_id}&REV_{usb["revision"]}"',
+         f'-DPROFILE_MI="{usb_id}&MI_{usb["interfaces"]["al"]:02X}"',
+         f'-DUSE_BACKEND={int("xds" in usb["interfaces"])}', str(AL_TOOLS / "factory_bind.c"),
+         "-lsetupapi", "-lcfgmgr32", "-ladvapi32", "-o", str(folder / "bind-al.exe")],
+        env={**os.environ, "PATH": str(Path(gcc).parent) + os.pathsep + os.environ["PATH"]})
+
+
+def installers(folder, usb):
+    itf = usb["interfaces"]
+    lines = ["@echo off", "setlocal", 'pushd "%~dp0" || exit /b 1',
+             'if /i "%~1"=="--help" goto usage']
+    if "xds" in itf:
+        lines += ['"%SystemRoot%\\System32\\pnputil.exe" /add-driver "ti\\xds110_debug.inf" /install',
+                  'set "rc=%errorlevel%"', 'if "%rc%"=="3010" goto reboot', 'if not "%rc%"=="0" goto failed']
+    if "al" in itf and usb["interface_count"] == 1:
+        lines += ['"%SystemRoot%\\System32\\pnputil.exe" /add-driver "anlogic\\anlocyusb.inf" /install',
+                  'set "rc=%errorlevel%"', 'if "%rc%"=="3010" goto reboot', 'if not "%rc%"=="0" goto failed']
+    elif "al" in itf:
+        lines += ['"bind-al.exe" --install %1', 'set "rc=%errorlevel%"',
+                  'if "%rc%"=="2" goto reboot', 'if not "%rc%"=="0" goto failed']
+    if "al" not in itf and "xds" not in itf:
+        lines.append("echo Windows loads its built-in USB class drivers when you connect the flashed Pico.")
+    lines += ["echo Completed.", "popd", "exit /b 0", ":usage",
+              "echo install.bat [PicoSerial] - run as administrator with the flashed Pico connected.",
+              "popd", "exit /b 0", ":reboot", "echo Restart Windows and run install.bat again.",
+              "popd", "exit /b 3010", ":failed", "echo Install failed. Check administrator rights and the device / driver error above.",
+              "popd", "exit /b %rc%"]
+    (folder / "install.bat").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\r\n")
+    (folder / "install.ps1").write_text('& "$PSScriptRoot/install.bat" @args\nexit $LASTEXITCODE\n', encoding="ascii")
+
+
 def package(usb, folder, run):
     folder.mkdir()
     hw = f"USB\\VID_{usb['vid']}&PID_{usb['pid']}&REV_{usb['revision']}"
@@ -87,9 +140,11 @@ def package(usb, folder, run):
     cat = locate("Inf2Cat.exe", "INF2CAT", [(ROOT / "build/wdk-tools", "**/x86/Inf2Cat.exe"),
                                             (kit, "*/x86/Inf2Cat.exe")])
     run([cat, f"/driver:{folder}", "/os:10_RS3_X64,10_VB_X64,10_GE_X64", "/uselocaltime"])
-    for source in folder.glob("*.inf"):
-        if not source.with_suffix(".cat").is_file():
-            raise ValueError(f"缺少 {source.stem}.cat")
+    for inf_file in folder.glob("*.inf"):
+        if not inf_file.with_suffix(".cat").is_file():
+            raise ValueError(f"缺少 {inf_file.stem}.cat")
+    if "al" in itf:
+        signed_anlogic(folder, source, usb, kit, run)
     if "xds" in itf:
         ti = Path(os.environ.get("TI_XDS110_DRIVERS",
                   "C:/ti/ccs1281/ccs/ccs_base/emulation/windows/xds110_drivers"))
@@ -100,6 +155,10 @@ def package(usb, folder, run):
                 shutil.copytree(ti / name, dest / name)
             else:
                 shutil.copyfile(ti / name, dest / name)
+
+        tool = locate("signtool.exe", "SIGNTOOL", [(kit, "*/x64/signtool.exe")])
+        for member in [dest / "xds110_debug.inf", *(dest / "x64").glob("*.dll")]:
+            run([tool, "verify", "/pa", "/c", str(dest / "xds110_debug.cat"), str(member)])
 
     if "al" in itf and "xds" in itf:
         host = folder.parent / "al-loopback"
@@ -114,11 +173,8 @@ def package(usb, folder, run):
             "param([Parameter(Mandatory)][string]$Serial)\n"
             f'& "$PSScriptRoot/start-al-loopback.ps1" -Serial $Serial -Revision {usb["revision"]} '
             '-Dll "$PSScriptRoot/al-cyusb.dll"\nexit $LASTEXITCODE\n', encoding="ascii")
-    (folder / "install.ps1").write_text(
-        "# Run from elevated PowerShell after production catalogs are signed.\n"
-        "$ErrorActionPreference = 'Stop'\n"
-        "foreach ($inf in Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -Filter *.inf) {\n"
-        "    & pnputil /add-driver $inf.FullName /install\n"
-        "    if ($LASTEXITCODE -notin 0,3010) { throw \"pnputil failed for $($inf.Name): $LASTEXITCODE\" }\n}\n",
-        encoding="ascii")
-
+        (host / "start.bat").write_text(
+            '@echo off\nsetlocal\nif "%~1"=="" exit /b 1\n'
+            'python "%~dp0al-link-loopback.py" --serial "%~1" --dll "%~dp0al-cyusb.dll"\n'
+            'exit /b %errorlevel%\n', encoding="ascii", newline="\r\n")
+    installers(folder, usb)

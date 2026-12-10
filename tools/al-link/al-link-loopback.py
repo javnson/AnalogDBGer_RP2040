@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import ctypes as ct
+import subprocess
 import socket
 import struct
 from pathlib import Path
@@ -165,8 +166,12 @@ async def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--path", required=True)
+    parser.add_argument("--path")
     parser.add_argument("--serial", required=True)
     parser.add_argument("--port", type=int, default=3240)
     parser.add_argument("--dll", type=Path, default=Path(__file__).resolve().parents[2] / "build/al-cyusb.dll")
-    asyncio.run(main(parser.parse_args()))
+    args = parser.parse_args()
+    if not args.path:
+        binder = Path(__file__).resolve().parents[1] / "drivers/bind-al.exe"
+        args.path = subprocess.check_output([str(binder), "--path", args.serial], text=True).strip()
+    asyncio.run(main(args))

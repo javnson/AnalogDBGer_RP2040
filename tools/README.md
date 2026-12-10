@@ -40,11 +40,12 @@
 
 ## Windows x64 驱动
 
-- 每批的 `drivers` 目录按同一配置生成 INF 和 CAT。父设备、HID 和串口使用系统驱动；定制 INF 精确匹配 VID/PID、修订号，以及相应的 MI。构建机需提供 WDK 的 Inf2Cat，可用 `INF2CAT` 指定程序路径。
-- 选中 XDS110 时，工具保留 MI_00/01 诊断串口，MI_02 使用 CCS 的原版签名调试驱动。设置 `TI_XDS110_DRIVERS` 可指定已安装的 TI 驱动目录。CDC 开关控制用户 UART。用串口终端连接 `manifest.json` 的 `interfaces.cdc`，实际 COM 号由 Windows 分配。
-- 选中 AL-Link 时，工具核对并打包本机安路 x64 1.2.3.20 的驱动文件，可通过 `ANLOGIC_SYS` 指定。AL-Link 与 XDS110 同时启用时，还会生成 `al-loopback` 目录，构建机需有 MinGW-w64 x64 GCC，可用 `MINGW_GCC` 指定。运行工位安装 usbip-win2 后，用 `al-loopback/start.ps1 -Serial 实际序列号` 启动服务，再执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`。服务监听本机回环。
-- 本地生成的 CAT 已覆盖对应包文件。**对外量产部署需取得适用的签名**，签署定制 CAT 后，在管理员 PowerShell 执行该批次的 `drivers/install.ps1`。随包附带的 TI 原版目录保留厂商签名。重新签名会改变 CAT 的 SHA-256，签名发布工位应记录最终分发包的校验值。[微软驱动目录文件说明](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/catalog-files)
-- 纯 CMSIS-DAP / CDC 配置可在“通用 VID:PID”填写获授权的标识，留空使用实验标识 `1209:0001`。XDS110 和安路原厂工具分别依赖现有兼容 VID/PID。商品化前需落实这些标识和厂商驱动的使用、分发授权。
+烧录并接入 Pico，在管理员命令提示符中进入批次目录并执行 `drivers\install.bat`。安路板型支持在命令末尾指定八位序列号。若提示需要重启，重启后重跑命令。原 `install.ps1` 入口也调用同一 BAT。
+
+- HID 和 USB CDC 使用 Windows 内置类驱动，XDS110 使用 CCS 原签名调试驱动。带 XDS110 的板型保留诊断口，UART 数据口按发布清单的接口号识别。
+- AL-Link 使用原版 x64 1.2.3.20 的 INF/CAT/SYS 及随包的 `bind-al.exe`。绑定工具识别本配置的 USB 修订号，并将对应物理接口绑定到已暂存的安路驱动。AL-Link 与 XDS110 同时启用时，还会设置物理后端 GUID。工位安装 usbip-win2 和 64 位 Python 后，运行 `al-loopback/start.bat 实际序列号`，再在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`。
+- 构建机可用 `TI_XDS110_DRIVERS` 和 `ANLOGIC_DRIVER_DIR` 指定厂商包目录。安路绑定工具需要 MinGW-w64 x64 GCC（`MINGW_GCC`）。厂商包校验使用微软 Windows SDK 的 SignTool（`SIGNTOOL`）。安装电脑无需安装签名工具。
+- “主题中没有签名”可出现在直接安装 `probe-*.inf` 时。该组 INF/CAT 为可选的定制方案，需要发布方签名。默认 BAT 仅使用系统类驱动及厂商原包。厂商标识和驱动的对外分发仍需相应授权。
 
 ## 验证与扩展
 

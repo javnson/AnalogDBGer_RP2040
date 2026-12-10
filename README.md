@@ -23,8 +23,8 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 | RP2040 工具链 | 准备 Pico SDK 2.2.0（含 TinyUSB 子模块）、Arm GNU Toolchain 14_2_Rel1（`arm-none-eabi-gcc`）、picotool 和 pioasm。可通过[树莓派官方 Pico 扩展](https://github.com/raspberrypi/pico-vscode)安装对应 SDK 和工具。 |
 | 所有板型的 Windows 驱动包 | 安装带 `Inf2Cat.exe` 的 [Windows Driver Kit](https://learn.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk)。脚本会在 Windows Kits 的版本目录中查找 `x86/Inf2Cat.exe`；自定义位置用 `INF2CAT` 指向该文件。 |
 | 启用 XDS110 | 安装 TI CCS 的 XDS110 驱动组件。`TI_XDS110_DRIVERS` 指向包含 `xds110_debug.inf`、`xds110_debug.cat`、`i386`、`x64` 的目录。 |
-| 启用 AL-Link | 准备安路 x64 **1.2.3.20** 的 `anlocyusb.sys`。默认读取 `%SystemRoot%\System32\drivers\anlocyusb.sys`；其他位置用 `ANLOGIC_SYS` 指向文件。打包脚本会校验其 SHA-256。 |
-| 同时启用 AL-Link 和 XDS110（含 Iris Node） | 构建机还需要 **MinGW-w64 x64 GCC** 来编译 Windows DLL。可安装 MSYS2 UCRT64 GCC，并将 `MINGW_GCC` 指向其 `gcc.exe`。 |
+| 启用 AL-Link | 准备安路 x64 **1.2.3.20** 的 `anlocyusb.sys`。默认读取 `%SystemRoot%\System32\drivers\anlocyusb.sys`；其他位置用 `ANLOGIC_SYS` 指向文件。原签名 INF、CAT、SYS 默认从 Driver Store 查找，也可用 `ANLOGIC_DRIVER_DIR` 指定。打包脚本会校验其 SHA-256。 |
+| 启用 AL-Link（含 Iris Node） | 构建机还需要 **MinGW-w64 x64 GCC** 来编译 Windows 绑定工具和所需 DLL。可安装 MSYS2 UCRT64 GCC，并将 `MINGW_GCC` 指向其 `gcc.exe`。 |
 
 脚本默认在当前用户的 `%USERPROFILE%\.pico-sdk\` 下查找以下位置。若已安装到其他目录，在运行批处理的同一 PowerShell 中设置对应环境变量，例如 `$env:PICO_SDK_PATH = 'D:\pico-sdk\sdk\2.2.0'`（替换成实际安装位置）。双击启动配置器时，需将自定义路径保存到当前用户的环境变量中。
 
@@ -60,13 +60,13 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 | `XDS110_ALLINK_UART` | XDS110、安路 AL-Link、UART |
 | `FULL` | 全部四项 |
 
-批次目录内的 ZIP 和 `SHA256SUMS.txt` 可作为 GitHub Release 附件。ZIP 里每个配置目录都包含常驻固件、对应驱动、接线清单及中文 README。构建机生成的定制 CAT 尚待正式签名；发布方完成签名后应重新计算清单和发布包校验值。对外分发厂商驱动和使用兼容 VID/PID 时，需具备相应授权。
+批次目录内的 ZIP 和 `SHA256SUMS.txt` 可作为 GitHub Release 附件。ZIP 里每个配置目录都包含常驻固件、对应驱动、接线清单及中文 README。默认安装入口为 `drivers/install.bat`，随包的可选定制 CAT 另行签名后方可按自定义 INF 部署。对外分发厂商驱动和使用兼容 VID/PID 时，需具备相应授权。
 
 ## 烧录与首件验收
 
-1. **准备工位。** 复制同一批次的完整目录。正式部署前为定制 CAT 完成适用的驱动签名，记录签名后的分发包校验值，再在管理员 PowerShell 中从批次目录执行 `.\drivers\install.ps1`。Iris Node 的 AL-Link 转发还需要工位安装 usbip-win2，并可用 `python` 启动 64 位解释器加载随包 DLL。[Windows 驱动部署与分发说明](tools/README.md#windows-x64-驱动)
+1. **准备工位。** 复制同一批次的完整目录。烧录并连接 Pico 后，从本批目录在管理员命令提示符运行 `drivers\install.bat`。Windows 使用系统类驱动、TI 原签名驱动和安路原签名驱动；安路接口由随包工具按板型绑定。Iris Node 的 AL-Link 转发还需要工位安装 usbip-win2，并可用 `python` 启动 64 位解释器加载随包 DLL。[Windows 驱动部署与分发说明](tools/README.md#windows-x64-驱动)
 2. **烧录 Pico。** 按住 BOOTSEL，用 USB 数据线接入电脑，出现 `RPI-RP2` 盘后松开，将本批 `probe.uf2` 复制到该盘。Pico 重启后，在设备管理器中按 `manifest.json` 核对 USB 接口并记录探针序列号。
-3. **验收 Iris Node。** 按本批 `pinout.txt` 接线并共地。CCS 选择对应序列号和 F280039C 四线 JTAG，运行 **Test Connection**。在批次目录执行 `.\al-loopback\start.ps1 -Serial <探针的八位十六进制序列号>`，保持窗口运行，在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`，用安路 TD 扫描并确认 EG4S20NG88。
+3. **验收 Iris Node。** 按本批 `pinout.txt` 接线并共地。CCS 选择对应序列号和 F280039C 四线 JTAG，运行 **Test Connection**。在批次目录执行 `al-loopback\start.bat <实际八位序列号>`，保持窗口运行，在另一终端执行 `usbip.exe attach -r 127.0.0.1 -b 1-1`，用安路 TD 扫描并确认 EG4S20NG88。
 4. **验收用户串口。** 断开目标串口，短接 Pico 的 UART TX 和 RX。在 `manifest.json` 的 `usb.interfaces.cdc` 对应数据 COM 口上关闭本地回显，以 115200、8N1 发送已知字符串并核对返回内容。Iris Node 预设的数据接口为 MI_04；仓库的 `test-uart-loopback.py` 固定筛选 MI_05，适用于对应布局的板型。记录批次、序列号及各项结果后再复用该批次包。
 
 | 目录 | 内容 |
@@ -92,7 +92,7 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 
 - **CCS** 选择 XDS110、F280039C 和四线 JTAG，按板卡序列号选探针，在 Target Configuration 中运行 Test Connection。[CCS 测试与命令分析](analysis_xds110/README.md)
 - **Keil** 选择 CMSIS-DAP Debugger 和 SW。使用 GDB 时可运行 `.\h743-gdb.cmd -u 探针序列号`，服务默认监听本机 3333 端口；需安装支持 STM32H743 的 pyOCD。
-- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，按批次驱动包部署后启动 `al-loopback/start.ps1` 并挂载本机 USB/IP 设备。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
+- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，按批次驱动包部署后启动 `al-loopback/start.bat` 并挂载本机 USB/IP 设备。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
 - **串口终端** 根据发布清单的 `interfaces.cdc` 识别数据口，常用参数为 115200、8N1、无流控。带 XDS110 的配置还有独立的诊断口。
 
 本地日志、构建缓存和发布包由 [.gitignore](.gitignore) 排除。量产批次的固件和驱动可随配置重新生成。
