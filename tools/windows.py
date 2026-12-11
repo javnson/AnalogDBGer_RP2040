@@ -138,8 +138,8 @@ def package(usb, folder, run):
         shutil.copyfile(source, folder / "anlocyusb.sys")
         body = (AL_TOOLS / "anlogic-sections.inf.in").read_text(encoding="ascii")
         if "xds" in itf:
-            models = [("Pico AL-Link backend", "TripleBackend", hwid("al")),
-                      ("Pico AL-Link", "ALLink", r"USB\VID_336C&PID_1001&REV_7934")]
+            models = [("PICO AL-Link", "TripleBackend", hwid("al")),
+                      ("Anlogic AL-Link", "ALLink", r"USB\VID_336C&PID_1001&REV_7934")]
         else:
             models = [("Pico AL-Link", "ALLink", hwid("al"))]
             body = body[:body.index("[TripleBackend.NT]")] + body[body.index("[DestinationDirs]"):]

@@ -60,6 +60,8 @@ def instructions(name, config, usb):
               "顶层 probe-*.inf/CAT 为可选的定制驱动包，供发布方签名后部署。"]
     if {"al", "xds"} <= interfaces.keys():
         lines += ["", "### 在 TD 中使用 AL-Link", "",
+                  "在设备管理器中，安装驱动后物理接口显示为 **PICO AL-Link**。启动托盘并挂载后，"
+                  "Windows 会另行显示 **Anlogic AL-Link**（336C:1001），供 TD 使用。", "",
                   "安装 64 位 Python 和带签名的 x64 USB/IP 客户端及其虚拟控制器驱动。"
                   "[usbip-win2 发布页](https://github.com/vadimgrn/usbip-win2/releases)",
                   "", "双击本配置目录的 **AL-Link.exe**。程序自动识别一块本配置的 Pico 并挂载到 USB/IP。"

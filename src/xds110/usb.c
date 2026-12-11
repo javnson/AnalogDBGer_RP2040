@@ -70,7 +70,8 @@ const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t lang) {
                              PROBE_PRODUCT,
                              serial,
                              "Pico diagnostic console",
-                             "Pico JTAG debug", "AL-Link", "CMSIS-DAP", "Pico UART"};
+                             "Pico JTAG debug", PROBE_USB_VID == 0x0451 ? "PICO AL-Link" : "AL-Link",
+                             "CMSIS-DAP", "Pico UART"};
     if (index == 0) {
         str[0] = 0x0304;
         str[1] = 0x0409;

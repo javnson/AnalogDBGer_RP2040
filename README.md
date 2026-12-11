@@ -94,7 +94,7 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 
 - **CCS** 选择 XDS110、F280039C 和四线 JTAG，按板卡序列号选探针，在 Target Configuration 中运行 Test Connection。[CCS 测试与命令分析](analysis_xds110/README.md)
 - **Keil** 选择 CMSIS-DAP Debugger 和 SW。使用 GDB 时可运行 `.\h743-gdb.cmd -u 探针序列号`，服务默认监听本机 3333 端口；需安装支持 STM32H743 的 pyOCD。
-- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，按批次驱动包部署后双击 `AL-Link.exe`。结束 TD 后右击托盘图标，选择 **退出并卸载**。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
+- **安路 TD** 选择 AL-Link。与 XDS110 同时启用时，运行本批驱动安装程序后，Windows 将物理接口显示为 **PICO AL-Link**。双击 `AL-Link.exe` 挂载后，TD 通过独立的 **Anlogic AL-Link**（`336C:1001`）访问该接口。结束 TD 后右击托盘图标，选择 **退出并卸载**。[Windows 驱动部署](tools/README.md#windows-x64-驱动)
 - **串口终端** 根据发布清单的 `interfaces.cdc` 识别数据口，常用参数为 115200、8N1、无流控。带 XDS110 的配置还有独立的诊断口。
 
 本地日志、构建缓存和发布包由 [.gitignore](.gitignore) 排除。量产批次的固件和驱动可随配置重新生成。

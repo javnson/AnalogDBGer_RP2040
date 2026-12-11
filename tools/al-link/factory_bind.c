@@ -138,7 +138,16 @@ int main(int argc, char **argv) {
                 if (rc) return rc;
                 if (CM_Locate_DevNodeA(&child, id, 0)) return failure("locate bound interface");
             }
-            return USE_BACKEND ? backend(child, id, 0) : 0;
+            if (!USE_BACKEND) return 0;
+            if (backend(child, id, 0)) return 1;
+            static const WCHAR name[] = L"PICO AL-Link";
+            CONFIGRET cr = CM_Set_DevNode_Registry_PropertyW(child, CM_DRP_FRIENDLYNAME,
+                                                             name, sizeof(name), 0);
+            if (cr != CR_SUCCESS) {
+                fprintf(stderr, "Set physical AL-Link friendly name: CONFIGRET 0x%08lx\n", cr);
+                return 1;
+            }
+            return 0;
         }
         Sleep(250);
     }

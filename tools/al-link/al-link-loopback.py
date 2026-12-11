@@ -63,7 +63,7 @@ def control(setup, serial):
         if kind == 3:
             if number == 0:
                 return bytes.fromhex("04 03 09 04")[:length]
-            label = {1: "AnalogDBGer", 2: "Pico AL-Link", 3: serial + "-AL"}.get(number)
+            label = {1: "AnalogDBGer", 2: "Anlogic AL-Link", 3: serial + "-AL"}.get(number)
             if label is not None:
                 raw = label.encode("utf-16-le")
                 return (bytes([len(raw) + 2, 3]) + raw)[:length]
@@ -184,7 +184,14 @@ if __name__ == "__main__":
         if not args.path:
             args.path = subprocess.check_output([str(binder), "--tray-path" if args.tray else "--path", args.serial], text=True,
                                                 creationflags=subprocess.CREATE_NO_WINDOW).strip()
-        asyncio.run(main(args))
+        # usbip-win2 may reset TCP during detach. Windows Proactor shutdown can
+        # then leave wait_closed pending even after the virtual port is gone.
+        if args.tray and sys.version_info >= (3, 12):
+            asyncio.run(main(args), loop_factory=asyncio.SelectorEventLoop)
+        else:
+            if args.tray:
+                asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+            asyncio.run(main(args))
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         if getattr(exc, "winerror", None) == 10048:
             sys.exit("转发端口正在使用。请先结束旧的 start.bat 转发，再启动托盘。")

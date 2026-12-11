@@ -28,16 +28,13 @@ async def run_session(serial, port, disconnected):
     uri = "usbip://127.0.0.1:3240/1-1"
 
     async def usbip(*args):
-        proc = await asyncio.create_subprocess_exec(
-            str(exe), *args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            creationflags=subprocess.CREATE_NO_WINDOW)
         try:
-            output, _ = await asyncio.wait_for(proc.communicate(), 20)
-        except asyncio.TimeoutError:
-            proc.kill()
-            await proc.wait()
+            proc = await asyncio.to_thread(subprocess.run, [str(exe), *args],
+                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                           timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
+        except subprocess.TimeoutExpired:
             raise RuntimeError(f"usbip {args[0]} 超时")
-        detail = output.decode(errors="replace").strip()
+        detail = proc.stdout.decode(errors="replace").strip()
         if proc.returncode:
             raise RuntimeError(f"usbip {args[0]} 返回 {proc.returncode}\n{detail}")
         return detail
