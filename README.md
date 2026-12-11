@@ -17,6 +17,8 @@ python -c "import sys, tkinter; print(sys.executable, tkinter.TkVersion)"
 
 ## 准备构建机并生成量产包
 
+下一版的量产 INI、开发者界面、按板卡身份自动映射和双板验收条件见 [Windows 服务需求](tools/windows-service-requirements.md)。
+
 | 构建内容 | 需要准备的工具或文件 |
 |---|---|
 | 所有板型的固件 | 安装 CMake（项目要求 3.16+）和 Ninja，将其可执行文件目录加入 PATH。重新打开终端，确认 `cmake --version`、`ninja --version` 均能输出版本。 |
