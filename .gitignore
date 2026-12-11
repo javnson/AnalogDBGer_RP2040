@@ -8,7 +8,7 @@ CMakeUserPresets.json
 /logs/
 /analysis_xds110/local/
 /drivers/
-/firmware/
+/release/mapped/
 
 # Local checkout of the upstream Anlogic OpenOCD source
 /refs/al_openocd/

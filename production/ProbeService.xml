@@ -1,0 +1,12 @@
+<service>
+  <id>AnalogDBGer</id>
+  <name>AnalogDBGer Probe Mapping</name>
+  <description>Maps connected Pico probes to configured local debug interfaces.</description>
+  <executable>%BASE%\engine\ProbeMapper.exe</executable>
+  <startarguments>--config policies --state state --stop-file state/stop</startarguments>
+  <stopexecutable>%BASE%\engine\ProbeMapper.exe</stopexecutable>
+  <stoparguments>--signal-stop</stoparguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <stoptimeout>30sec</stoptimeout>
+  <log mode="roll"/>
+</service>
